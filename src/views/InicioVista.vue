@@ -7,6 +7,8 @@ import InsigniaEstado from '@/components/ui/InsigniaEstado.vue'
 
 type EstadoApi = 'consultando' | 'conectada' | 'sin-base-datos' | 'sin-conexion'
 const estado_api = ref<EstadoApi>('consultando')
+// Solo en desarrollo: indica si el proxy apunta a Render o al backend local
+const nombre_api = import.meta.env.VITE_NOMBRE_API
 
 // Render apaga el servicio gratuito por inactividad: la primera petición puede tardar ~50 s.
 onMounted(async () => {
@@ -52,7 +54,9 @@ const pilares = [
       aria-hidden="true"
     />
     <div class="contenedor relative py-24 sm:py-32">
-      <InsigniaEstado :tono="textos_estado[estado_api].tono">{{ textos_estado[estado_api].texto }}</InsigniaEstado>
+      <InsigniaEstado :tono="textos_estado[estado_api].tono">
+        {{ textos_estado[estado_api].texto }}<template v-if="nombre_api"> · {{ nombre_api }}</template>
+      </InsigniaEstado>
       <h1 class="titulo_editorial mt-6 max-w-3xl text-5xl sm:text-7xl">
         Eventos que se reservan sin filas ni hojas de cálculo.
       </h1>
