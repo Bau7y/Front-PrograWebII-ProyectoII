@@ -35,12 +35,17 @@ Ninguna skill escribe lógica de negocio.
 
 ## 2. Cómo se conecta con el backend
 
-```
-Navegador ──► http://localhost:5173/api/...  ──(proxy Vite)──► https://backend-api-prograweb.onrender.com/api/...
-Producción: https://<app>.vercel.app/api/... ──(rewrite Vercel)──► Render
-```
-- El código **siempre** llama a rutas relativas `/api/...`. Nunca escribir la URL de Render en componentes.
-- Cambiar destino en dev: `.env.local` → `VITE_PROXY_DESTINO=http://localhost:3000`.
+| Comando | Front | `/api` se reenvía a | Archivo de modo |
+|---|---|---|---|
+| `yarn dev` | http://localhost:5173 | https://backend-api-prograweb.onrender.com | `.env.development` |
+| `yarn dev:local` | http://localhost:5173 | http://localhost:3000 (backend en la misma máquina) | `.env.api-local` |
+| Producción | dominio de Vercel | Render (rewrite en `vercel.json`) | — |
+
+- En ambos modos el front corre en **5173** (`strictPort`: si el puerto está ocupado, falla en vez de cambiar de puerto, porque CORS, Google y los correos dependen de 5173).
+- El código **siempre** llama a rutas relativas `/api/...`. Nunca escribir la URL de Render ni de localhost en componentes.
+- La portada muestra `API en línea · Render` o `· Local` para saber contra cuál se está probando.
+- Backend local: su `.env` debe tener `CORS_ORIGINS=http://localhost:5173` y `URL_FRONTEND=http://localhost:5173` (son los valores por defecto del `.env.example` del backend).
+- `.env.local` (no versionado) queda para valores personales como `VITE_GOOGLE_CLIENT_ID`.
 - Render gratuito se duerme: la primera petición puede tardar ~50 s. La portada muestra el estado del API (`GET /api/health`).
 
 ### Sesión (crítico)
@@ -187,7 +192,21 @@ Convenciones: código y nombres en español; componentes en PascalCase con sufij
   git config user.name "SebasCR27"
   git config user.email "cuquisalazar27@gmail.com"
   ```
-- Flujo por fase: `main` → rama `feat/fN-nombre` → commits (Conventional Commits) → PR → merge → **borrar la rama fusionada** (local y remota).
+- Ramas con nombre descriptivo de lo que contienen, con prefijo de Conventional Commits; **no** usar el número de fase:
+
+  | Fase | Rama |
+  |---|---|
+  | F0 | `feat/configuracion-base` |
+  | F1 | `feat/autenticacion` |
+  | F2 | `feat/catalogo-eventos` |
+  | F3 | `feat/reservaciones-y-entradas` |
+  | F4 | `feat/gestion-eventos-organizador` |
+  | F5 | `feat/panel-administracion` |
+  | F6 | `chore/despliegue-y-accesibilidad` |
+  | Correcciones | `fix/<lo-que-corrige>` (p. ej. `fix/renovacion-sesion`) |
+
+- Flujo: `main` → rama → commits → PR → merge → **borrar la rama fusionada** (local y remota).
+- Commits: `<tipo>(<alcance>): <descripción en español, imperativo, sin punto>`. Tipos: `feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert`. Alcances usados: `setup, api, auth, router, ui, eventos, reservaciones, entradas, organizador, admin`. Commits pequeños: código, pruebas y docs por separado.
 - Commits sin atribución a IA.
 
 ---
@@ -196,7 +215,8 @@ Convenciones: código y nombres en español; componentes en PascalCase con sufij
 
 ```bash
 yarn            # instalar
-yarn dev        # http://localhost:5173 (proxy /api → Render)
+yarn dev        # http://localhost:5173, /api → Render
+yarn dev:local  # http://localhost:5173, /api → http://localhost:3000
 yarn test       # pruebas
 yarn build      # type-check + build
 ```

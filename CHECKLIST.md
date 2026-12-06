@@ -1,15 +1,16 @@
 # CHECKLIST — EventHub Frontend
 
-Marcar `[x]` al terminar cada punto. Una fase = una rama = un PR.
+Marcar `[x]` al terminar cada punto. Cada fase se trabaja en una rama con nombre descriptivo (no `f1`, `f2`...) y se integra con un PR.
 Estado actual: **F0 completa · siguiente: F1**
 
 Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` SebasCR27 · `[KR]` KRS1806
 
 ---
 
-## F0 — Base técnica `[SR]` · rama `feat/f0-base`
+## F0 — Base técnica `[SR]` · rama `feat/configuracion-base`
 - [x] Vite + Vue 3 + TS con yarn, puerto 5173 fijo
-- [x] Proxy `/api` → Render (`VITE_PROXY_DESTINO` para cambiarlo)
+- [x] Proxy `/api` en el puerto 5173 con dos modos: `yarn dev` → Render, `yarn dev:local` → `localhost:3000`
+- [x] Portada indica qué API está activa (Render / Local)
 - [x] Tailwind v4 + tokens de diseño (`src/estilos/principal.css`)
 - [x] Fuentes Geist / Geist Mono / Instrument Serif autoalojadas
 - [x] Tipos del contrato (`src/api/tipos.ts`)
@@ -24,7 +25,7 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [x] Pruebas: cliente, sesión, guards, navegación (14)
 - [x] CONTEXTO.md y CHECKLIST.md
 
-## F1 — Autenticación `[SR]` · rama `feat/f1-auth` · RF-01, RF-02
+## F1 — Autenticación `[SR]` · rama `feat/autenticacion` · RF-01, RF-02
 - [ ] `src/api/auth.ts`: register, login, google, verify-email, resend-verification, forgot-password, reset-password
 - [ ] Componente `CampoFormulario` (label, error por campo desde `detalles` de Zod)
 - [ ] Utilidad para mapear `ErrorApi.detalles` → errores por campo
@@ -40,7 +41,7 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] Pruebas: formularios y mapeo de errores
 - [ ] Confirmar en Google Cloud: origen `http://localhost:5173` autorizado
 
-## F2 — Catálogo público `[SC]` · rama `feat/f2-catalogo` · RF-04 (consulta), RF-07 (lectura)
+## F2 — Catálogo público `[SC]` · rama `feat/catalogo-eventos` · RF-04 (consulta), RF-07 (lectura)
 - [ ] Definir con el equipo formato de precio (brecha B5)
 - [ ] `src/api/eventos.ts`, `src/api/categorias.ts`, `src/api/comentarios.ts`
 - [ ] `utils/formato.ts`: fecha/hora local, precio, "Gratis"
@@ -53,7 +54,7 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] Imagen del evento (bloqueado por B1; placeholder mientras tanto)
 - [ ] Pruebas: formato y filtros→query
 
-## F3 — Asistente `[SC]` · rama `feat/f3-asistente` · RF-05, RF-06, RF-07
+## F3 — Asistente `[SC]` · rama `feat/reservaciones-y-entradas` · RF-05, RF-06, RF-07
 - [ ] `src/api/reservaciones.ts`, `src/api/entradas.ts`
 - [ ] Reservar desde el detalle; manejar 409 (sin cupo / ya reservado) con mensaje del backend
 - [ ] `/mis-reservaciones`: lista paginada, filtro por estado, cancelar con confirmación
@@ -63,7 +64,7 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] Editar / eliminar comentario propio
 - [ ] Pruebas: flujo reservar→entrada (mock del API)
 
-## F4 — Organizador `[KR]` · rama `feat/f4-organizador` · RF-04, RF-06 (validación), RF-08
+## F4 — Organizador `[KR]` · rama `feat/gestion-eventos-organizador` · RF-04, RF-06 (validación), RF-08
 - [ ] `/organizador`: dashboard (resumen, ocupación, próximos, reservaciones por día en SVG)
 - [ ] `/organizador/eventos`: mis eventos con filtro por estado
 - [ ] Crear / editar evento (formulario con categorías)
@@ -74,7 +75,7 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] Descargar reportes (bloqueado por B2)
 - [ ] Pruebas: formulario de evento y cálculo de gráfica
 
-## F5 — Administrador `[KR]` · rama `feat/f5-admin` · RF-03, RF-09
+## F5 — Administrador `[KR]` · rama `feat/panel-administracion` · RF-03, RF-09
 - [ ] Confirmar forma de `eventosMasReservados` (B4) y tiparla
 - [ ] `/admin`: dashboard global
 - [ ] `/admin/usuarios`: lista, filtros (rol, estado, búsqueda), cambiar rol, suspender/activar
@@ -84,7 +85,7 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] `/admin/comentarios`: moderación (eliminar)
 - [ ] Pruebas: acciones de administración
 
-## F6 — Cierre `[SR]` · rama `chore/f6-cierre`
+## F6 — Cierre `[SR]` · rama `chore/despliegue-y-accesibilidad`
 - [ ] Revisión de accesibilidad con `web-design-guidelines`
 - [ ] Revisar responsive en 390 px, 768 px y 1366 px
 - [ ] Deploy en Vercel + `VITE_GOOGLE_CLIENT_ID` + origen autorizado en Google
