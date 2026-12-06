@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+
+/*
+  Tokens de diseño (dirección visual: minimalismo editorial, monocromo cálido).
+  Dentro de @theme los nombres siguen la convención de Tailwind (kebab-case), porque
+  de ahí se generan las utilidades: --color-tinta -> text-tinta, bg-tinta, border-tinta.
+  Las variables propias fuera de @theme usan snake_case.
+*/
+@theme {
+  --font-sans: 'Geist Variable', 'Helvetica Neue', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --color-lienzo: #fbfbfa;
+  --color-superficie: #ffffff;
+  --color-hueso: #f7f6f3;
+  --color-borde: #eaeaea;
+  --color-tinta: #111111;
+  --color-tinta-suave: #2f3437;
+  --color-tenue: #787774;
+  --color-tinta-hover: #333333;
+
+  --color-rojo-fondo: #fdebec;
+  --color-rojo-texto: #9f2f2d;
+  --color-azul-fondo: #e1f3fe;
+  --color-azul-texto: #1f6c9f;
+  --color-verde-fondo: #edf3ec;
+  --color-verde-texto: #346538;
+  --color-amarillo-fondo: #fbf3db;
+  --color-amarillo-texto: #956400;
+
+  --radius-tarjeta: 12px;
+  --radius-control: 6px;
+
+  --ease-suave: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --ancho_contenido: 72rem;
+  --sombra_hover: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-lienzo font-sans text-tinta-suave antialiased;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-tinta;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-tinta;
+  }
+}
+
+@layer components {
+  .contenedor {
+    @apply mx-auto w-full px-5 sm:px-8;
+    max-width: var(--ancho_contenido);
+  }
+
+  .titulo_editorial {
+    @apply font-serif text-tinta;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

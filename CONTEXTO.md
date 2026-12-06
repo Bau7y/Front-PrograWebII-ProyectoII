@@ -1,0 +1,222 @@
+# CONTEXTO — EventHub Frontend
+
+Fuente de verdad para desarrollar el frontend. **Antes de usar un endpoint o un campo, verificar aquí.**
+Si algo no está en este archivo, se confirma en el código del backend antes de escribirlo; no se inventan campos.
+
+- Backend: https://github.com/KRS1806/Backend-API-PrograWeb (revisado en commit `38fa6b8`, 2026-12-06)
+- API desplegada: https://backend-api-prograweb.onrender.com — docs Swagger en `/docs/`
+- Repo frontend: https://github.com/Bau7y/Front-PrograWebII-ProyectoII
+- Enunciado: `PROYECTO_FINAL.docx` (EventHub, 40 % de la nota; frontend vale 7/80 pero la defensa es individual sobre todo el sistema)
+
+---
+
+## 1. Stack y decisiones (para la defensa)
+
+| Pieza | Elección | Justificación |
+|---|---|---|
+| Build | Vite 8, puerto **5173** fijo (`strictPort`) | El backend ya tiene `CORS_ORIGINS` y `URL_FRONTEND` en `http://localhost:5173`; los correos enlazan ahí. |
+| UI | Vue 3 + TypeScript (SPA) | Recomendado por el enunciado. SPA en vez de Nuxt: el access token vive en memoria y el refresh en cookie httpOnly; SSR complicaría la sesión sin aportar al requerimiento. TS tipa el contrato del API (`src/api/tipos.ts`). |
+| Rutas | Vue Router 5 | Guards por `meta.requiere_sesion`, `meta.roles`, `meta.solo_invitados`. Solo UX: **la autorización real la hace el backend**. |
+| Estado | Pinia | Un store (`sesion`) con usuario, token y renovación. |
+| HTTP | `fetch` nativo (`src/api/cliente.ts`) | Sin axios. Agrega `Bearer`, `credentials: 'include'`, reintenta 1 vez tras renovar ante 401, convierte errores en `ErrorApi`. |
+| Estilos | Tailwind CSS v4 (`@tailwindcss/vite`) | Tokens en `@theme` dentro de `src/estilos/principal.css` (kebab-case, requerido por Tailwind). Variables propias fuera de `@theme` en `snake_case`. Solo se emiten las clases usadas. |
+| Dirección visual | Skill `minimalist-ui` | Monocromo cálido, Geist + Instrument Serif, bordes `#EAEAEA`, radios 6/12 px, sin sombras fuertes ni gradientes, sin emojis. |
+| Iconos | `@phosphor-icons/vue` (peso `bold`) | Importación por icono (tree-shaking). |
+| Pruebas | Vitest + @vue/test-utils + jsdom | `yarn test`. |
+| Gestor | **yarn** (v1) | No mezclar con npm: solo `yarn.lock`. |
+| Deploy | Vercel | `vercel.json` reescribe `/api/*` → Render (mismo origen, la cookie no es de terceros) y el resto → `index.html`. |
+
+### Skills permitidas (no abusar)
+- `minimalist-ui`: dirección visual y espaciado.
+- `web-design-guidelines`: revisión de accesibilidad al final (F6).
+Ninguna skill escribe lógica de negocio.
+
+---
+
+## 2. Cómo se conecta con el backend
+
+| Comando | Front | `/api` se reenvía a | Archivo de modo |
+|---|---|---|---|
+| `yarn dev` | http://localhost:5173 | https://backend-api-prograweb.onrender.com | `.env.development` |
+| `yarn dev:local` | http://localhost:5173 | http://localhost:3000 (backend en la misma máquina) | `.env.api-local` |
+| Producción | dominio de Vercel | Render (rewrite en `vercel.json`) | — |
+
+- En ambos modos el front corre en **5173** (`strictPort`: si el puerto está ocupado, falla en vez de cambiar de puerto, porque CORS, Google y los correos dependen de 5173).
+- El código **siempre** llama a rutas relativas `/api/...`. Nunca escribir la URL de Render ni de localhost en componentes.
+- La portada muestra `API en línea · Render` o `· Local` para saber contra cuál se está probando.
+- Backend local: su `.env` debe tener `CORS_ORIGINS=http://localhost:5173` y `URL_FRONTEND=http://localhost:5173` (son los valores por defecto del `.env.example` del backend).
+- `.env.local` (no versionado) queda para valores personales como `VITE_GOOGLE_CLIENT_ID`.
+- Render gratuito se duerme: la primera petición puede tardar ~50 s. La portada muestra el estado del API (`GET /api/health`).
+
+### Sesión (crítico)
+- `POST /auth/login|google|renew` responden `{ usuario, tokenAcceso }` y setean cookie `tokenRefresco` (httpOnly, `path=/api/auth`, 7 días).
+- Access token: JWT 15 min, **solo en memoria** (Pinia). Nunca localStorage.
+- Al cargar la app: `sesion.restaurar()` → `POST /auth/renew`. Si falla, invitado.
+- **El backend rota el refresh token y, si detecta reutilización, revoca TODAS las sesiones del usuario.** Por eso `renovar()` comparte una sola promesa en curso. No llamar `/auth/renew` desde otro lugar.
+- `autenticar` del backend lee rol y estado desde la BD en cada petición: un usuario suspendido recibe 403 aunque su token sea válido.
+
+### Google
+- Mismo flujo que `prueba.html`: Google Identity Services → `credential` → `POST /api/auth/google` (vía 5173).
+- `VITE_GOOGLE_CLIENT_ID` debe ser el mismo `GOOGLE_CLIENT_ID` configurado en Render.
+- Google Cloud Console → *Authorized JavaScript origins*: `http://localhost:5173` y el dominio de Vercel.
+
+---
+
+## 3. Formato de respuestas
+
+```ts
+// Éxito
+{ exito: true, datos: T }
+// Paginado (datos es arreglo)
+{ exito: true, datos: T[], paginacion: { pagina, limite, total, totalPaginas }, resumen? }
+// Error
+{ exito: false, error: { codigo, mensaje, detalles? } }
+```
+Códigos: `SOLICITUD_INVALIDA` 400 (Zod; `detalles: { origen: "body"|"query"|"params", campo: "ubicacion.ciudad", mensaje }[]`), `JSON_INVALIDO` 400, `NO_AUTENTICADO` 401, `PROHIBIDO` 403, `NO_ENCONTRADO` 404, `CONFLICTO` 409, `ERROR_INTERNO` 500. Rate limit → 429: global 300 peticiones/15 min, rutas de auth 20/15 min.
+Paginación por query: `page` (≥1, def. 1), `limit` (1–50, def. 10).
+**Los nombres de query van en inglés** (`page`, `status`, `category`, `city`, `from`, `to`, `search`, `sort`), **los campos del body y las respuestas en español**.
+
+Roles: `administrador` · `organizador` · `asistente`
+Estados — usuario: `activo|suspendido` · evento: `borrador|publicado|cancelado|finalizado` · reservación: `confirmada|cancelada` · entrada: `valida|usada|anulada`
+
+---
+
+## 4. Endpoints (base `/api`)
+
+Leyenda: 🔓 público · 🔑 con sesión · rol entre corchetes.
+
+### Auth `/auth`
+| Método | Ruta | Acceso | Body | `datos` |
+|---|---|---|---|---|
+| POST | `/register` | 🔓 | `{ nombre(2-100), email, contrasena(≥8, letras y números, ≤72 bytes) }` | `{ usuario }` 201 |
+| POST | `/verify-email` | 🔓 | `{ token }` | `{ mensaje }` |
+| POST | `/resend-verification` | 🔓 | `{ email }` | `{ mensaje }` |
+| POST | `/forgot-password` | 🔓 | `{ email }` | `{ mensaje }` (genérico siempre) |
+| POST | `/reset-password` | 🔓 | `{ token, contrasena }` | `{ mensaje }` |
+| POST | `/login` | 🔓 | `{ email, contrasena }` | `{ usuario, tokenAcceso }` + cookie |
+| POST | `/google` | 🔓 | `{ credential }` | `{ usuario, tokenAcceso }` + cookie |
+| POST | `/renew` | cookie | — | `{ usuario, tokenAcceso }` + cookie nueva |
+| POST | `/logout` | cookie | — | `{ mensaje }` |
+| GET | `/me` | 🔑 | — | `{ usuario }` |
+
+Enlaces de correo (frontend debe tener estas rutas): `/verify-email?token=...` y `/reset-password?token=...`.
+
+### Categorías `/categories`
+| GET `/` 🔓 → `{ categorias: Categoria[] }` (sin paginar) · POST `/` [admin] `{ nombre(2-60), descripcion?(≤300) }` · PATCH `/:id` [admin] · DELETE `/:id` [admin] |
+
+### Eventos `/events`
+| Método | Ruta | Acceso | Notas |
+|---|---|---|---|
+| GET | `/` | 🔓 | Solo publicados. Query: `category, city, from, to, search, sort, page, limit`. `sort`: `date` (def.), `-date`, `price`, `-price`, `name`, `-name`. |
+| GET | `/mine` | [org, admin] | Query: `status, sort(def. -date), page, limit` |
+| GET | `/:id` | 🔓 (sesión opcional) | Borradores solo visibles para su dueño/admin |
+| POST | `/` | [org, admin] | `{ nombre(3-150), descripcion(10-3000), categoria(id), ubicacion:{direccion, ciudad}, fecha(futura, ISO), capacidadMaxima(1-100000), precio(≥0, def. 0) }` → `{ evento }` 201 (queda en `borrador`) |
+| PATCH | `/:id` | [org dueño, admin] | Mismos campos opcionales; capacidad no menor a reservas confirmadas |
+| POST | `/:id/publish` | [org dueño, admin] | Falla si la fecha ya pasó |
+| POST | `/:id/cancel` | [org dueño, admin] | Cancela reservaciones asociadas |
+| GET | `/:id/reservations` | [org dueño, admin] | Query `status, page, limit` → `ReservacionDeEvento[]` |
+| GET | `/:id/comments` | 🔓 | Paginado + `resumen: { promedio, total }` |
+| POST | `/:id/comments` | 🔑 | `{ calificacion(1-5 entero), texto?(≤1000) }`. Reglas: evento no borrador ni cancelado, **ya ocurrido**, el usuario reservó, un comentario por usuario/evento |
+
+### Reservaciones `/reservations` (🔑)
+POST `/` `{ evento }` → `{ reservacion, entrada: { id, codigo } }` 201 (409 si ya reservó o no hay cupo) · GET `/` (`status, page, limit`) · GET `/:id` · POST `/:id/cancel` (hasta **24 h** antes del evento; si no, 409).
+
+### Entradas `/tickets` (🔑)
+GET `/` (`status, page, limit`) · GET `/:id` → incluye `qr` (data URL PNG) · POST `/validate` [org, admin] `{ codigo }` donde `codigo` es **el contenido completo leído del QR** (`<codigo>.<firma>`), no `entrada.codigo`.
+
+### Comentarios `/comments` (🔑)
+PATCH `/:id` `{ calificacion?, texto? }` (propios) · DELETE `/:id` (propios o admin → moderación).
+
+### Dashboard `/dashboard` (🔑)
+GET `/organizer` [org, admin] → `DashboardOrganizador` · GET `/admin` [admin] → `DashboardAdministrador` (ver `src/api/tipos.ts`).
+
+### Admin `/admin` [admin]
+GET `/events` (filtros de eventos + `status, organizer`) · GET `/reservations` (`status, event, user`) · GET `/comments` (`event, user`).
+
+### Usuarios `/users` [admin]
+GET `/` (`role, status, search, page, limit`) · GET `/:id` · PATCH `/:id/role` `{ rol }` · PATCH `/:id/status` `{ estado }`.
+
+### Almacenamiento `/uploads`
+POST `/presign` [org, admin] `{ tipoContenido: image/jpeg|png|webp, tamano(bytes ≤5MB) }` → `{ url, clave, expiraEnSegundos: 300 }`. El front hace `PUT url` con el archivo y header `Content-Type` igual al declarado.
+GET `/url?clave=eventos/...|reportes/...` 🔑 → `{ url, clave, expiraEnSegundos: 900 }` (asistente no puede leer `reportes/`).
+
+### Salud
+GET `/health` 🔓 → `{ estado, baseDatos: 'conectada'|'desconectada' }`.
+
+---
+
+## 5. Brechas del backend detectadas (no inventar en el front)
+
+| ID | Brecha | Impacto en front | Responsable |
+|---|---|---|---|
+| B1 | `evento.imagenClave` existe en el modelo pero **no** está en `esquemaCrearEvento/Editar` ni en `presentarEvento` | No se puede asociar ni mostrar imagen del evento (RF-04, RC-03) | Backend |
+| B2 | No hay función serverless de reportes, API Gateway ni endpoint de reportes (RC-01, RC-02) | "Descargar reportes" del organizador queda bloqueado | Backend/infra |
+| B3 | No hay cron (RC-04) ni correo de recordatorio (RF-10.5) | Ninguno en UI; solo evidencia | Backend/infra |
+| B4 | Forma de `eventosMasReservados` del dashboard admin sin confirmar | Tipado `unknown[]` hasta F5 | Front (leer repo) |
+| B5 | Moneda y formato de `precio` no definidos | Formato de precio en tarjetas | **Equipo decide** |
+
+Cuando el backend cierre una brecha: actualizar esta tabla, `src/api/tipos.ts` y el checklist.
+
+---
+
+## 6. Estructura del frontend
+
+```
+src/
+  api/          cliente.ts (fetch), tipos.ts (contrato), un archivo por recurso (auth.ts, eventos.ts...)
+  stores/       sesion.ts (Pinia)
+  router/       index.ts (rutas + guards; cada fase agrega sus rutas)
+  layouts/      LayoutPrincipal.vue (encabezado por rol, pie)
+  views/        una vista por página: <Nombre>Vista.vue
+  components/   ui/ (genéricos: BotonBase, InsigniaEstado, AvisoMensaje, PaginadorLista) + carpeta por dominio
+  utils/        funciones puras (navegacion.ts, formato.ts...)
+  estilos/      principal.css (Tailwind + tokens)
+  __tests__/    *.spec.ts
+```
+Convenciones: código y nombres en español; componentes en PascalCase con sufijo (`Vista`, `Base`); variables locales en `snake_case` o camelCase consistente con el archivo; ninguna llamada `fetch` fuera de `src/api/`.
+
+---
+
+## 7. Trabajo con varias cuentas de Git
+
+| Cuenta | Correo | Fases propuestas |
+|---|---|---|
+| SebasR0jas | sebasrojash08@gmail.com | F0, F1, F6 |
+| SebasCR27 | cuquisalazar27@gmail.com | F2, F3 |
+| KRS1806 | kendallrodri1@gmail.com | F4, F5 (+ brechas B1–B3 en el backend) |
+
+- Las 3 cuentas deben ser colaboradoras del repo `Bau7y/Front-PrograWebII-ProyectoII`.
+- GitHub atribuye el commit por el **correo** del autor: debe coincidir con un correo verificado de esa cuenta.
+- Si se trabaja en la misma máquina, configurar autor **por clon** (no global):
+  ```bash
+  git config user.name "SebasCR27"
+  git config user.email "cuquisalazar27@gmail.com"
+  ```
+- Ramas con nombre descriptivo de lo que contienen, con prefijo de Conventional Commits; **no** usar el número de fase:
+
+  | Fase | Rama |
+  |---|---|
+  | F0 | `feat/configuracion-base` |
+  | F1 | `feat/autenticacion` |
+  | F2 | `feat/catalogo-eventos` |
+  | F3 | `feat/reservaciones-y-entradas` |
+  | F4 | `feat/gestion-eventos-organizador` |
+  | F5 | `feat/panel-administracion` |
+  | F6 | `chore/despliegue-y-accesibilidad` |
+  | Correcciones | `fix/<lo-que-corrige>` (p. ej. `fix/renovacion-sesion`) |
+
+- Flujo: `main` → rama → commits → PR → merge → **borrar la rama fusionada** (local y remota).
+- Commits: `<tipo>(<alcance>): <descripción en español, imperativo, sin punto>`. Tipos: `feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert`. Alcances usados: `setup, api, auth, router, ui, eventos, reservaciones, entradas, organizador, admin`. Commits pequeños: código, pruebas y docs por separado.
+- Commits sin atribución a IA.
+
+---
+
+## 8. Comandos
+
+```bash
+yarn            # instalar
+yarn dev        # http://localhost:5173, /api → Render
+yarn dev:local  # http://localhost:5173, /api → http://localhost:3000
+yarn test       # pruebas
+yarn build      # type-check + build
+```
