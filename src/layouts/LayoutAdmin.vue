@@ -12,7 +12,7 @@ const SECCIONES = [
 <template>
   <div>
     <div class="border-b border-borde bg-superficie">
-      <nav class="contenedor flex gap-1 overflow-x-auto py-2" aria-label="Administración">
+      <nav class="contenedor flex flex-wrap gap-1 py-2" aria-label="Administración">
         <RouterLink
           v-for="seccion in SECCIONES"
           :key="seccion.ruta"
