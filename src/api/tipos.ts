@@ -191,8 +191,8 @@ export interface DashboardAdministrador {
     comentarios: { total: number; promedioCalificacion: number | null }
     categorias: number
   }
-  // Forma exacta por confirmar en F5 (reservacionRepository.calcularEventosMasReservados)
-  eventosMasReservados: unknown[]
+  // Top 5 por reservaciones confirmadas (reservacionRepository.calcularEventosMasReservados)
+  eventosMasReservados: { id: string; nombre: string; fecha: string; reservaciones: number }[]
   reservacionesPorDia: ConteoPorDia[]
 }
 
