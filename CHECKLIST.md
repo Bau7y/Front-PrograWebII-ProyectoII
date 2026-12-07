@@ -1,7 +1,7 @@
 # CHECKLIST — EventHub Frontend
 
 Marcar `[x]` al terminar cada punto. Cada fase se trabaja en una rama con nombre descriptivo (no `f1`, `f2`...) y se integra con un PR.
-Estado actual: **F0–F5 completas · siguiente: F6 (y reportes cuando el backend los tenga)**
+Estado actual: **F0–F5 completas · F6 en curso (falta desplegar y tomar evidencias) · reportes pendientes del backend**
 
 Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` SebasCR27 · `[KR]` KRS1806
 
@@ -110,13 +110,32 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] Reportes del administrador (cuando exista la API de reportes)
 
 ## F6 — Cierre `[SR]` · rama `chore/despliegue-y-accesibilidad`
-- [ ] Revisión de accesibilidad con `web-design-guidelines`
-- [ ] Revisar responsive en 390 px, 768 px y 1366 px
-- [ ] Deploy en Vercel + `VITE_GOOGLE_CLIENT_ID` + origen autorizado en Google
-- [ ] Pedir al backend: agregar dominio de Vercel a `CORS_ORIGINS` y `URL_FRONTEND`
-- [ ] README final: instalación, variables, capturas
-- [ ] Capturas de evidencia (correos, QR, dashboards)
-- [ ] Declaración de uso de IA (sección 12 del enunciado)
+- [x] Revisión de accesibilidad con `web-design-guidelines`:
+  - [x] Texto secundario con contraste AA (`#6b6a67`, 5.2:1).
+  - [x] Anillo de foco en los controles.
+  - [x] Foco al primer error al enviar.
+  - [x] Foco al contenido al cambiar de página.
+  - [x] `scroll-padding` para el encabezado fijo.
+  - [x] Iconos decorativos ocultos.
+  - [x] Id único en los diálogos.
+  - [x] Sin corrector en correo y contraseña.
+  - [x] Cifras tabulares.
+  - [x] `touch-action: manipulation`.
+  - [x] `theme-color`.
+- [x] Revisión responsive en 390, 768 y 1366 px, sin desplazamiento horizontal en ninguna vista:
+  - [x] Navegación de escritorio desde `lg`.
+  - [x] Reserva antes de las opiniones en móvil.
+  - [x] Tablas apiladas en móvil.
+  - [x] Pestañas de administración en varias líneas.
+- [x] Pruebas: foco al primer error (1 nueva, 52 en total).
+- [x] `.env.production` con `VITE_GOOGLE_CLIENT_ID` y `VITE_NOMBRE_API` para el build.
+- [ ] Deploy en Vercel (importar el repositorio).
+- [ ] Google Cloud: agregar el dominio de Vercel a *Authorized JavaScript origins*.
+- [ ] Backend en Render: agregar el dominio de Vercel a `CORS_ORIGINS` y cambiar `URL_FRONTEND`.
+- [ ] Bucket S3: CORS con `PUT` desde el dominio de Vercel.
+- [x] README final: funcionalidades por rol, arquitectura, integraciones, instalación, variables, despliegue, pruebas y accesibilidad.
+- [ ] Capturas de evidencia (lista en `docs/evidencias/README.md`).
+- [x] Declaración de uso de IA (sección 12 del enunciado), en el README.
 
 ---
 

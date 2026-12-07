@@ -28,6 +28,17 @@ Si algo no está en este archivo, se confirma en el código del backend antes de
 | Gestor | **yarn** (v1) | No mezclar con npm: solo `yarn.lock`. |
 | Deploy | Vercel | `vercel.json` reescribe `/api/*` → Render (mismo origen, la cookie no es de terceros) y el resto → `index.html`. |
 
+### Accesibilidad y responsive (F6)
+- **Contraste:** texto secundario `#6b6a67` (5.2:1 sobre el lienzo). El tono anterior, `#787774`, no llegaba a AA.
+- **Foco visible:** `:focus-visible` global; los campos agregan `ring-1`.
+- **Foco al primer error:** al enviar con errores se enfoca el primer `[aria-invalid="true"]` (`utils/foco.ts`).
+- **Foco al cambiar de página:** se enfoca `<main>` solo cuando cambia la ruta, no la query, para que los filtros no roben el foco.
+- **Encabezado fijo:** `scroll-padding-top` evita que tape el elemento enfocado.
+- **Puntos de quiebre:**
+  - La navegación de escritorio aparece desde `lg` (1024 px); antes se usa el menú.
+  - Las tablas de administración ocultan columnas secundarias en móvil y las muestran bajo la primera celda.
+- **Desplazamiento horizontal:** los contenedores con `overflow-x-auto` llevan `relative`. Si no, los textos `sr-only` (posición absoluta) se salen del contenedor y crean desplazamiento horizontal en la página.
+
 ### Skills permitidas (no abusar)
 - `minimalist-ui`: dirección visual y espaciado.
 - `web-design-guidelines`: revisión de accesibilidad al final (F6).
@@ -41,7 +52,7 @@ Ninguna skill escribe lógica de negocio.
 |---|---|---|---|
 | `yarn dev` | http://localhost:5173 | https://backend-api-prograweb.onrender.com | `.env.development` |
 | `yarn dev:local` | http://localhost:5173 | http://localhost:3000 (backend en la misma máquina) | `.env.api-local` |
-| Producción | dominio de Vercel | Render (rewrite en `vercel.json`) | — |
+| Producción (`yarn build`) | dominio de Vercel | Render (rewrite en `vercel.json`) | `.env.production` |
 
 - En ambos modos el front corre en **5173** (`strictPort`: si el puerto está ocupado, falla en vez de cambiar de puerto, porque CORS, Google y los correos dependen de 5173).
 - El código **siempre** llama a rutas relativas `/api/...`. Nunca escribir la URL de Render ni de localhost en componentes.
