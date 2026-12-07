@@ -5,6 +5,7 @@ import { PhList, PhX } from '@phosphor-icons/vue'
 import { useSesionStore } from '@/stores/sesion'
 import { enlacesParaRol } from '@/utils/navegacion'
 import BotonBase from '@/components/ui/BotonBase.vue'
+import ReenviarVerificacion from '@/components/autenticacion/ReenviarVerificacion.vue'
 
 const sesion = useSesionStore()
 const ruta = useRoute()
@@ -90,6 +91,16 @@ const salir = async () => {
         </nav>
       </div>
     </header>
+
+    <div
+      v-if="sesion.usuario && !sesion.usuario.correoVerificado"
+      class="border-b border-amarillo-fondo bg-amarillo-fondo text-amarillo-texto"
+    >
+      <div class="contenedor flex flex-col gap-1 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <span>Tu correo {{ sesion.usuario.email }} aún no está verificado.</span>
+        <ReenviarVerificacion :email="sesion.usuario.email" />
+      </div>
+    </div>
 
     <main id="contenido" class="flex-1">
       <RouterView />
