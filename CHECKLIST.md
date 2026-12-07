@@ -1,7 +1,7 @@
 # CHECKLIST — EventHub Frontend
 
 Marcar `[x]` al terminar cada punto. Cada fase se trabaja en una rama con nombre descriptivo (no `f1`, `f2`...) y se integra con un PR.
-Estado actual: **F0 completa · siguiente: F1**
+Estado actual: **F0 y F1 completas · siguiente: F2**
 
 Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` SebasCR27 · `[KR]` KRS1806
 
@@ -26,20 +26,24 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [x] CONTEXTO.md y CHECKLIST.md
 
 ## F1 — Autenticación `[SR]` · rama `feat/autenticacion` · RF-01, RF-02
-- [ ] `src/api/auth.ts`: register, login, google, verify-email, resend-verification, forgot-password, reset-password
-- [ ] Componente `CampoFormulario` (label, error por campo desde `detalles` de Zod)
-- [ ] Utilidad para mapear `ErrorApi.detalles` → errores por campo
-- [ ] `/login` (email + contraseña) con `redirigir` de vuelta
-- [ ] Botón Google (GIS) en login y registro → `POST /auth/google`
-- [ ] `/registro` con validación local equivalente a Zod (≥8, letras y números)
-- [ ] Pantalla "revisa tu correo" + reenviar verificación
-- [ ] `/verify-email?token=` (éxito / token inválido o vencido)
-- [ ] `/forgot-password` (mensaje genérico)
-- [ ] `/reset-password?token=` (nueva contraseña + confirmar)
-- [ ] Logout desde el layout (ya existe la acción)
-- [ ] Manejo de 429 (demasiados intentos) y 403 (cuenta suspendida)
-- [ ] Pruebas: formularios y mapeo de errores
-- [ ] Confirmar en Google Cloud: origen `http://localhost:5173` autorizado
+- [x] `src/api/auth.ts`: register, login, google, verify-email, resend-verification, forgot-password, reset-password, renew, logout, me
+- [x] `CampoFormulario` accesible (label, `aria-invalid`, mensaje de error/ayuda, mostrar/ocultar contraseña)
+- [x] `utils/errores.ts`: `ErrorApi.detalles` (Zod) → errores por campo; mensaje genérico sin conexión
+- [x] `utils/validaciones.ts`: espejo de `auth.validator.js` (≥8, letras y números, ≤72 bytes)
+- [x] `utils/redireccion.ts`: `?redirigir=` solo acepta rutas internas (evita open redirect)
+- [x] `/login` con retorno a `redirigir`
+- [x] Botón Google (GIS) en login y registro → `POST /auth/google`
+- [x] `/registro` + pantalla "revisa tu correo" con reenviar enlace
+- [x] `/verify-email?token=` (token se quita de la URL; actualiza el usuario si hay sesión)
+- [x] `/recuperar-contrasena` (mensaje genérico del backend)
+- [x] `/reset-password?token=` (token se quita de la URL)
+- [x] Aviso en el layout si el correo no está verificado, con reenviar
+- [x] Rutas de invitado redirigen al inicio si ya hay sesión
+- [x] 429, 403 (suspendida) y 401 muestran el mensaje del backend
+- [x] Pruebas: validaciones, errores, redirección y `LoginVista` (9 nuevas, 23 en total)
+- [ ] Confirmar en Google Cloud: origen `http://localhost:5173` autorizado y que `VITE_GOOGLE_CLIENT_ID` = `GOOGLE_CLIENT_ID` de Render
+- [ ] Prueba manual contra Render: registro → correo → verificar → login → recarga → logout
+- [ ] Al existir los paneles (F3–F5), redirigir tras login según rol si no hay `redirigir`
 
 ## F2 — Catálogo público `[SC]` · rama `feat/catalogo-eventos` · RF-04 (consulta), RF-07 (lectura)
 - [ ] Definir con el equipo formato de precio (brecha B5)

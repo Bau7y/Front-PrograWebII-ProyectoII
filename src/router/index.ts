@@ -23,7 +23,37 @@ export const router = createRouter({
       component: LayoutPrincipal,
       children: [
         { path: '', name: 'inicio', component: () => import('@/views/InicioVista.vue'), meta: { titulo: 'Inicio' } },
-        // F1: login, registro, verify-email, forgot-password, reset-password
+        {
+          path: 'login',
+          name: 'login',
+          component: () => import('@/views/autenticacion/LoginVista.vue'),
+          meta: { titulo: 'Iniciar sesión', solo_invitados: true },
+        },
+        {
+          path: 'registro',
+          name: 'registro',
+          component: () => import('@/views/autenticacion/RegistroVista.vue'),
+          meta: { titulo: 'Crear cuenta', solo_invitados: true },
+        },
+        {
+          path: 'recuperar-contrasena',
+          name: 'recuperar-contrasena',
+          component: () => import('@/views/autenticacion/RecuperarContrasenaVista.vue'),
+          meta: { titulo: 'Recuperar contraseña', solo_invitados: true },
+        },
+        // Estas dos rutas las fija el backend en los enlaces de los correos (correo.service.js)
+        {
+          path: 'verify-email',
+          name: 'verificar-correo',
+          component: () => import('@/views/autenticacion/VerificarCorreoVista.vue'),
+          meta: { titulo: 'Verificar correo' },
+        },
+        {
+          path: 'reset-password',
+          name: 'restablecer-contrasena',
+          component: () => import('@/views/autenticacion/RestablecerContrasenaVista.vue'),
+          meta: { titulo: 'Nueva contraseña' },
+        },
         // F2: eventos, eventos/:id
         // F3: mis-reservaciones, mis-entradas, mis-entradas/:id
         // F4: organizador/*

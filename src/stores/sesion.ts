@@ -22,6 +22,11 @@ export const useSesionStore = defineStore('sesion', () => {
     token_acceso.value = sesion.tokenAcceso
   }
 
+  // Tras verificar el correo u otro cambio del perfil, sin tocar el token
+  const actualizarUsuario = (datos: Usuario) => {
+    usuario.value = datos
+  }
+
   const limpiar = () => {
     usuario.value = null
     token_acceso.value = null
@@ -64,5 +69,5 @@ export const useSesionStore = defineStore('sesion', () => {
 
   configurarSesion({ obtenerToken: () => token_acceso.value, renovar })
 
-  return { usuario, autenticado, rol, restaurada, establecer, renovar, restaurar, cerrar, tieneRol }
+  return { usuario, autenticado, rol, restaurada, establecer, actualizarUsuario, renovar, restaurar, cerrar, tieneRol }
 })
