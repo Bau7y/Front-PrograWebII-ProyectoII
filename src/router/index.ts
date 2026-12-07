@@ -54,7 +54,19 @@ export const router = createRouter({
           component: () => import('@/views/autenticacion/RestablecerContrasenaVista.vue'),
           meta: { titulo: 'Nueva contraseña' },
         },
-        // F2: eventos, eventos/:id
+        {
+          path: 'eventos',
+          name: 'eventos',
+          component: () => import('@/views/eventos/EventosVista.vue'),
+          meta: { titulo: 'Eventos' },
+        },
+        {
+          path: 'eventos/:id',
+          name: 'evento',
+          component: () => import('@/views/eventos/EventoDetalleVista.vue'),
+          props: true,
+          meta: { titulo: 'Evento' },
+        },
         // F3: mis-reservaciones, mis-entradas, mis-entradas/:id
         // F4: organizador/*
         // F5: admin/*
