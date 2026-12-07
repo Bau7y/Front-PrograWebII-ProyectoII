@@ -19,16 +19,20 @@ const ENLACES_POR_ROL: Record<Rol, EnlaceNavegacion[]> = {
     { etiqueta: 'Mis eventos', ruta: '/organizador/eventos' },
     { etiqueta: 'Validar entradas', ruta: '/organizador/validar' },
   ],
+  // Las secciones de administración van como pestañas dentro de LayoutAdmin
   administrador: [
-    { etiqueta: 'Panel', ruta: '/admin' },
-    { etiqueta: 'Usuarios', ruta: '/admin/usuarios' },
-    { etiqueta: 'Categorías', ruta: '/admin/categorias' },
-    { etiqueta: 'Moderación', ruta: '/admin/comentarios' },
+    { etiqueta: 'Administración', ruta: '/admin' },
+    { etiqueta: 'Validar entradas', ruta: '/organizador/validar' },
   ],
 }
 
 export const enlacesParaRol = (rol: Rol | null): EnlaceNavegacion[] =>
   rol ? [...ENLACES_PUBLICOS, ...ENLACES_POR_ROL[rol]] : ENLACES_PUBLICOS
 
-// Destino tras iniciar sesión cuando no hay ?redirigir=. El panel de administración se agrega en feat/panel-administracion
-export const rutaInicioPorRol = (rol: Rol): string => (rol === 'organizador' ? '/organizador' : '/eventos')
+// Destino tras iniciar sesión cuando no hay ?redirigir=
+const INICIO_POR_ROL: Record<Rol, string> = {
+  administrador: '/admin',
+  organizador: '/organizador',
+  asistente: '/eventos',
+}
+export const rutaInicioPorRol = (rol: Rol): string => INICIO_POR_ROL[rol]

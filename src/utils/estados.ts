@@ -1,4 +1,4 @@
-import type { EstadoEntrada, EstadoEvento, EstadoReservacion } from '@/api/tipos'
+import type { EstadoEntrada, EstadoEvento, EstadoReservacion, EstadoUsuario, Rol } from '@/api/tipos'
 import type { TonoInsignia } from '@/components/ui/InsigniaEstado.vue'
 
 export const ESTADOS_EVENTO: Record<EstadoEvento, { texto: string; tono: TonoInsignia }> = {
@@ -6,6 +6,17 @@ export const ESTADOS_EVENTO: Record<EstadoEvento, { texto: string; tono: TonoIns
   publicado: { texto: 'Publicado', tono: 'verde' },
   finalizado: { texto: 'Finalizado', tono: 'neutro' },
   cancelado: { texto: 'Cancelado', tono: 'rojo' },
+}
+
+export const ROLES: Record<Rol, { texto: string; tono: TonoInsignia; descripcion: string }> = {
+  asistente: { texto: 'Asistente', tono: 'neutro', descripcion: 'Reserva eventos, recibe entradas y opina.' },
+  organizador: { texto: 'Organizador', tono: 'azul', descripcion: 'Además crea y publica eventos y valida entradas.' },
+  administrador: { texto: 'Administrador', tono: 'amarillo', descripcion: 'Acceso total: usuarios, categorías y moderación.' },
+}
+
+export const ESTADOS_USUARIO: Record<EstadoUsuario, { texto: string; tono: TonoInsignia }> = {
+  activo: { texto: 'Activo', tono: 'verde' },
+  suspendido: { texto: 'Suspendido', tono: 'rojo' },
 }
 
 export const ESTADOS_RESERVACION: Record<EstadoReservacion, { texto: string; tono: TonoInsignia }> = {
