@@ -155,6 +155,16 @@ GET `/` (`role, status, search, page, limit`) · GET `/:id` · PATCH `/:id/role`
 POST `/presign` [org, admin] `{ tipoContenido: image/jpeg|png|webp, tamano(bytes ≤5MB) }` → `{ url, clave, expiraEnSegundos: 300 }`. El front hace `PUT url` con el archivo y header `Content-Type` igual al declarado, **sin** `Authorization` ni cookies (`src/api/almacenamiento.ts`). Requiere que el bucket tenga CORS que permita `PUT` desde el origen del front. La `clave` se guarda en el evento como `imagenClave`.
 GET `/url?clave=eventos/...|reportes/...` 🔑 → `{ url, clave, expiraEnSegundos: 900 }` (asistente no puede leer `reportes/`).
 
+### Reportes `/reports` [org, admin]
+POST `/` `{ formato?: 'pdf'|'csv' (def. pdf), organizadorId? }` → `{ url, clave, expiraEnSegundos: 900, formato, eventos }`.
+- **Cómo funciona:** es síncrono. El backend invoca la Lambda por API Gateway, que guarda el archivo en S3 (`reportes/...`), y devuelve la URL firmada de descarga.
+- **`organizadorId`:**
+  - Solo lo usa el administrador; sin él, el reporte es de sus propios eventos.
+  - Un organizador que pide uno ajeno recibe 403.
+- **Errores:** 502 `SERVICIO_NO_DISPONIBLE` si la Lambda no responde (espera máxima de 30 s) o falla.
+- **Listado:** no hay endpoint para listar reportes ya generados.
+- **En el front:** `src/api/reportes.ts` y `components/organizador/GenerarReporte.vue`.
+
 ### Salud
 GET `/health` 🔓 → `{ estado, baseDatos: 'conectada'|'desconectada' }`.
 
@@ -165,7 +175,7 @@ GET `/health` 🔓 → `{ estado, baseDatos: 'conectada'|'desconectada' }`.
 | ID | Brecha | Impacto en front | Responsable |
 |---|---|---|---|
 | B1 | ~~Imagen del evento no expuesta~~ | **Resuelto** en backend PR #1: `imagenClave` en crear/editar (`null` la quita) e `imagenUrl` firmada (15 min) en cada evento | Backend |
-| B2 | No hay función serverless de reportes, API Gateway ni endpoint de reportes (RC-01, RC-02) | "Descargar reportes" del organizador queda bloqueado | Backend/infra |
+| B2 | ~~Reportes sin función serverless ni endpoint~~ | **Resuelto** en backend `b485582`: `POST /reports` (Lambda + API Gateway + S3). No hay listado de reportes generados | Backend/infra |
 | B3 | No hay cron (RC-04) ni correo de recordatorio (RF-10.5) | Ninguno en UI; solo evidencia | Backend/infra |
 | B4 | ~~Forma de `eventosMasReservados` sin confirmar~~ | **Resuelto:** top 5 `{ id, nombre, fecha, reservaciones }` | Front |
 | B5 | ~~Moneda de `precio` no definida~~ | **Resuelto:** colones (₡), 0 = "Gratis" (`utils/formato.ts`) | Equipo |

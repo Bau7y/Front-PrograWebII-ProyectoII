@@ -16,6 +16,7 @@ import EstadoVacio from '@/components/ui/EstadoVacio.vue'
 import AvisoMensaje from '@/components/ui/AvisoMensaje.vue'
 import BotonBase from '@/components/ui/BotonBase.vue'
 import DialogoConfirmacion from '@/components/ui/DialogoConfirmacion.vue'
+import GenerarReporte from '@/components/organizador/GenerarReporte.vue'
 
 const ruta = useRoute()
 const router = useRouter()
@@ -113,6 +114,9 @@ const clase_control = 'rounded-control border border-borde bg-superficie px-3 py
           <PhX :size="12" weight="bold" aria-hidden="true" />Quitar filtro
         </button>
       </p>
+
+      <!-- Con el filtro por organizador (llega desde Usuarios), el administrador puede generar su reporte -->
+      <GenerarReporte v-if="organizador" :organizador-id="organizador" :nombre-organizador="nombre_organizador || undefined" />
 
       <AvisoMensaje v-if="aviso" tipo="exito">{{ aviso }}</AvisoMensaje>
 

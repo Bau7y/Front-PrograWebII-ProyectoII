@@ -28,7 +28,7 @@ Nombres de archivo: minúsculas, sin espacios ni tildes, con el número de orden
 - [ ] `22-correo-cancelacion.png`: correo de cancelación
 - [ ] `23-correo-recuperacion.png`: correo para restablecer contraseña
 - [ ] `24-s3-objeto.png`: imagen del evento en la consola de S3 (`eventos/<uuid>.jpg`)
-- [ ] `25-reporte-generado.png`: reporte en S3 y descargado desde el front (cuando exista la API de reportes)
+- [ ] `25-reporte-generado.png`: reporte generado desde el panel, el archivo abierto y el objeto en S3 (`reportes/...`)
 - [ ] `26-cron.png`: registro de ejecución automática del cron (cuando exista)
 
 ## Pruebas

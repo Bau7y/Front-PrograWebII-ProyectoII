@@ -14,8 +14,8 @@ Proyecto final de Programación Web II, UTN Sede San Carlos.
 |---|---|
 | Invitado | Portada, catálogo con filtros, detalle del evento con opiniones, registro, login (correo o Google), verificar correo, recuperar y restablecer contraseña |
 | Asistente | Reservar, mis reservaciones (cancelar hasta 24 h antes), mis entradas con QR, opinar sobre eventos a los que asistió |
-| Organizador | Panel con métricas y reservaciones por día, crear/editar/publicar/cancelar eventos con imagen en S3, asistentes por evento, validar entradas con cámara o foto del QR |
-| Administrador | Panel global, usuarios (rol y suspensión), categorías, todos los eventos, todas las reservaciones, moderación de opiniones |
+| Organizador | Panel con métricas y reservaciones por día, crear/editar/publicar/cancelar eventos con imagen en S3, asistentes por evento, validar entradas con cámara o foto del QR, reporte de eventos en PDF o CSV |
+| Administrador | Panel global, usuarios (rol y suspensión), categorías, todos los eventos, todas las reservaciones, moderación de opiniones, reporte de los eventos de un organizador |
 
 La autorización real la hace el backend; los guards del router solo evitan mostrar pantallas que el usuario no puede usar.
 
@@ -48,6 +48,7 @@ flowchart LR
 | API EventHub (Render) | Todos los datos, vía `/api` |
 | Google Identity Services | Botón "Continuar con Google"; el `credential` se envía a `POST /api/auth/google` |
 | Amazon S3 | Subida directa de la imagen del evento con URL firmada; lectura con `imagenUrl` firmada por el backend |
+| Reportes (Lambda + API Gateway, vía backend) | `POST /api/reports` genera el PDF o CSV en S3 y devuelve una URL de descarga que vence en 15 minutos |
 
 ## Stack
 Vue 3, TypeScript, Vite 8, Vue Router, Pinia, Tailwind CSS v4, Phosphor Icons, jsQR, Vitest + Vue Test Utils. Justificación de cada pieza en [CONTEXTO.md §1](CONTEXTO.md).
@@ -105,7 +106,7 @@ Todas son públicas (quedan dentro del JavaScript del navegador); ninguna es sec
 yarn test
 ```
 
-52 pruebas en `src/__tests__/` cubren:
+54 pruebas en `src/__tests__/` cubren:
 - **Cliente HTTP:** renovación ante 401 y renovación única compartida.
 - **Sesión:** store de sesión y guards por rol.
 - **Validaciones:** las mismas reglas que los validadores del backend.
@@ -113,6 +114,7 @@ yarn test
 - **Reservaciones:** la regla de cancelación con 24 h de anticipación.
 - **Imágenes:** la subida a S3.
 - **Rutas:** el destino según el rol después del login.
+- **Reportes:** el formato y el organizador enviados, el enlace de descarga y el error 502.
 - **Accesibilidad:** el foco va al primer campo con error.
 
 ## Accesibilidad y responsive

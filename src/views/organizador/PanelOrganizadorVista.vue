@@ -7,6 +7,7 @@ import { mensajeDeError } from '@/utils/errores'
 import { completarDias } from '@/utils/fechas'
 import { formatearFechaCorta, formatearHora } from '@/utils/formato'
 import GraficaBarras from '@/components/organizador/GraficaBarras.vue'
+import GenerarReporte from '@/components/organizador/GenerarReporte.vue'
 import BarraProgreso from '@/components/ui/BarraProgreso.vue'
 import AvisoMensaje from '@/components/ui/AvisoMensaje.vue'
 import BotonBase from '@/components/ui/BotonBase.vue'
@@ -121,6 +122,8 @@ const reservaciones_por_dia = computed(() => completarDias(panel.value?.reservac
             </ul>
           </div>
         </div>
+
+        <GenerarReporte class="mt-4" />
       </template>
     </template>
   </section>
