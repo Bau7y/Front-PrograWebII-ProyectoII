@@ -1,9 +1,23 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { PhArrowRight, PhCalendarBlank, PhTicket, PhChartBar } from '@phosphor-icons/vue'
 import { consultarSalud } from '@/api/salud'
+import { useSesionStore } from '@/stores/sesion'
+import { rutaInicioPorRol } from '@/utils/navegacion'
 import BotonBase from '@/components/ui/BotonBase.vue'
 import InsigniaEstado from '@/components/ui/InsigniaEstado.vue'
+
+// "Crear cuenta" es solo para invitados (/registro redirige al inicio si hay sesión):
+// con sesión se ofrece ir a la pantalla principal de su rol
+const sesion = useSesionStore()
+const accion_secundaria = computed(() => {
+  const usuario = sesion.autenticado ? sesion.usuario : null
+  if (!usuario) return { etiqueta: 'Crear cuenta', ruta: '/registro' }
+  const ruta = rutaInicioPorRol(usuario.rol)
+  return ruta === '/eventos'
+    ? { etiqueta: 'Mis entradas', ruta: '/mis-entradas' }
+    : { etiqueta: 'Ir a mi panel', ruta }
+})
 
 type EstadoApi = 'consultando' | 'conectada' | 'sin-base-datos' | 'sin-conexion'
 const estado_api = ref<EstadoApi>('consultando')
@@ -68,7 +82,7 @@ const pilares = [
           Explorar eventos
           <PhArrowRight :size="16" weight="bold" aria-hidden="true" />
         </BotonBase>
-        <BotonBase variante="secundario" a="/registro">Crear cuenta</BotonBase>
+        <BotonBase variante="secundario" :a="accion_secundaria.ruta">{{ accion_secundaria.etiqueta }}</BotonBase>
       </div>
     </div>
   </section>
