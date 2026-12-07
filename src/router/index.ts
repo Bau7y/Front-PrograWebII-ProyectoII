@@ -126,7 +126,24 @@ export const router = createRouter({
           component: () => import('@/views/organizador/ValidarEntradasVista.vue'),
           meta: { titulo: 'Validar entradas', roles: ['organizador', 'administrador'] },
         },
-        // F5: admin/*
+        {
+          path: 'admin',
+          component: () => import('@/layouts/LayoutAdmin.vue'),
+          meta: { roles: ['administrador'] },
+          children: [
+            { path: '', name: 'admin', component: () => import('@/views/admin/PanelAdminVista.vue'), meta: { titulo: 'Administración' } },
+            { path: 'usuarios', name: 'admin-usuarios', component: () => import('@/views/admin/UsuariosAdminVista.vue'), meta: { titulo: 'Usuarios' } },
+            { path: 'categorias', name: 'admin-categorias', component: () => import('@/views/admin/CategoriasAdminVista.vue'), meta: { titulo: 'Categorías' } },
+            { path: 'eventos', name: 'admin-eventos', component: () => import('@/views/admin/EventosAdminVista.vue'), meta: { titulo: 'Eventos' } },
+            {
+              path: 'reservaciones',
+              name: 'admin-reservaciones',
+              component: () => import('@/views/admin/ReservacionesAdminVista.vue'),
+              meta: { titulo: 'Reservaciones' },
+            },
+            { path: 'comentarios', name: 'admin-comentarios', component: () => import('@/views/admin/ComentariosAdminVista.vue'), meta: { titulo: 'Opiniones' } },
+          ],
+        },
         {
           path: 'no-autorizado',
           name: 'no-autorizado',

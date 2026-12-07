@@ -138,7 +138,7 @@ GET `/organizer` [org, admin] → `DashboardOrganizador` · GET `/admin` [admin]
 GET `/events` (filtros de eventos + `status, organizer`) · GET `/reservations` (`status, event, user`) · GET `/comments` (`event, user`).
 
 ### Usuarios `/users` [admin]
-GET `/` (`role, status, search, page, limit`) · GET `/:id` · PATCH `/:id/role` `{ rol }` · PATCH `/:id/status` `{ estado }`.
+GET `/` (`role, status, search, page, limit`) · GET `/:id` · PATCH `/:id/role` `{ rol }` · PATCH `/:id/status` `{ estado }`. Sobre la **propia cuenta** responde 403. Suspender revoca todos sus refresh tokens; el login y cualquier petición de un suspendido responden 403 "Tu cuenta está suspendida".
 
 ### Almacenamiento `/uploads`
 POST `/presign` [org, admin] `{ tipoContenido: image/jpeg|png|webp, tamano(bytes ≤5MB) }` → `{ url, clave, expiraEnSegundos: 300 }`. El front hace `PUT url` con el archivo y header `Content-Type` igual al declarado, **sin** `Authorization` ni cookies (`src/api/almacenamiento.ts`). Requiere que el bucket tenga CORS que permita `PUT` desde el origen del front. La `clave` se guarda en el evento como `imagenClave`.
@@ -156,7 +156,7 @@ GET `/health` 🔓 → `{ estado, baseDatos: 'conectada'|'desconectada' }`.
 | B1 | ~~Imagen del evento no expuesta~~ | **Resuelto** en backend PR #1: `imagenClave` en crear/editar (`null` la quita) e `imagenUrl` firmada (15 min) en cada evento | Backend |
 | B2 | No hay función serverless de reportes, API Gateway ni endpoint de reportes (RC-01, RC-02) | "Descargar reportes" del organizador queda bloqueado | Backend/infra |
 | B3 | No hay cron (RC-04) ni correo de recordatorio (RF-10.5) | Ninguno en UI; solo evidencia | Backend/infra |
-| B4 | Forma de `eventosMasReservados` del dashboard admin sin confirmar | Tipado `unknown[]` hasta F5 | Front (leer repo) |
+| B4 | ~~Forma de `eventosMasReservados` sin confirmar~~ | **Resuelto:** top 5 `{ id, nombre, fecha, reservaciones }` | Front |
 | B5 | ~~Moneda de `precio` no definida~~ | **Resuelto:** colones (₡), 0 = "Gratis" (`utils/formato.ts`) | Equipo |
 
 Cuando el backend cierre una brecha: actualizar esta tabla, `src/api/tipos.ts` y el checklist.
@@ -184,11 +184,11 @@ Convenciones: código y nombres en español; componentes en PascalCase con sufij
 
 ## 7. Trabajo con varias cuentas de Git
 
-| Cuenta | Correo | Fases propuestas |
+| Cuenta | Correo de commits | Fases |
 |---|---|---|
-| SebasR0jas | sebasrojash08@gmail.com | F0, F1, F6 |
+| SebasR0jas | 157191856+Bau7y@users.noreply.github.com | F0, F1, F5, F6 (+ imagen de eventos en el backend) |
 | SebasCR27 | cuquisalazar27@gmail.com | F2, F3 |
-| KRS1806 | kendallrodri1@gmail.com | F4, F5 (+ brechas B1–B3 en el backend) |
+| KRS1806 | kendallrodri1@gmail.com | F4 + reportes (Lambda, API Gateway, cron) en backend y su conexión en el front |
 
 - Las 3 cuentas deben ser colaboradoras del repo `Bau7y/Front-PrograWebII-ProyectoII`.
 - GitHub atribuye el commit por el **correo** del autor: debe coincidir con un correo verificado de esa cuenta.

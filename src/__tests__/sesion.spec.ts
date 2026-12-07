@@ -92,7 +92,7 @@ describe('navegación por rol', () => {
     expect(enlacesParaRol(null).map((e) => e.ruta)).toEqual(['/eventos'])
   })
 
-  it('el administrador ve sus secciones', () => {
-    expect(enlacesParaRol('administrador').map((e) => e.ruta)).toContain('/admin/usuarios')
+  it('el administrador ve la entrada a administración (las secciones son pestañas internas)', () => {
+    expect(enlacesParaRol('administrador').map((e) => e.ruta)).toContain('/admin')
   })
 })
