@@ -66,7 +66,7 @@ const pilares = [
       <div class="mt-10 flex flex-wrap gap-3">
         <BotonBase a="/eventos">
           Explorar eventos
-          <PhArrowRight :size="16" weight="bold" />
+          <PhArrowRight :size="16" weight="bold" aria-hidden="true" />
         </BotonBase>
         <BotonBase variante="secundario" a="/registro">Crear cuenta</BotonBase>
       </div>

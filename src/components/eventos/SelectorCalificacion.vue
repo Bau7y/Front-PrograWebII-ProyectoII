@@ -20,7 +20,7 @@ const ETIQUETAS = ['Malo', 'Regular', 'Bueno', 'Muy bueno', 'Excelente']
         <PhStar
           :size="26"
           :weight="indice < valor ? 'fill' : 'bold'"
-          :class="indice < valor ? 'text-amarillo-texto' : 'text-borde hover:text-tenue'"
+          :class="indice < valor ? 'text-amarillo-texto' : 'text-tenue/60 hover:text-tinta'"
           aria-hidden="true"
         />
       </label>

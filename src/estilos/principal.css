@@ -17,7 +17,7 @@
   --color-borde: #eaeaea;
   --color-tinta: #111111;
   --color-tinta-suave: #2f3437;
-  --color-tenue: #787774;
+  --color-tenue: #6b6a67; /* 5.2:1 sobre el lienzo (AA); #787774 daba 4.3:1 */
   --color-tinta-hover: #333333;
 
   --color-rojo-fondo: #fdebec;
@@ -44,6 +44,8 @@
   html {
     @apply bg-lienzo;
     color-scheme: light;
+    /* El encabezado es sticky (h-16): el elemento enfocado o el ancla no quedan debajo */
+    scroll-padding-top: 5rem;
   }
 
   body {
@@ -56,6 +58,23 @@
   h3 {
     @apply text-tinta;
     text-wrap: balance;
+  }
+
+  /* Toque: sin retardo de doble toque ni destello gris del navegador */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Cifras alineadas en tablas y métricas */
+  table,
+  dd {
+    font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
