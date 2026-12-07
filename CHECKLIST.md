@@ -1,7 +1,7 @@
 # CHECKLIST — EventHub Frontend
 
 Marcar `[x]` al terminar cada punto. Cada fase se trabaja en una rama con nombre descriptivo (no `f1`, `f2`...) y se integra con un PR.
-Estado actual: **F0–F5 completas · F6 en curso (falta desplegar y tomar evidencias) · reportes pendientes del backend**
+Estado actual: **F0–F6 completas y desplegadas en https://eventhub-prograweb.vercel.app · reportes conectados · faltan configuración externa, cron (B3) y evidencias**
 
 Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` SebasCR27 · `[KR]` KRS1806
 
@@ -94,7 +94,7 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] Verificar en Render que los eventos traen `imagenClave` e `imagenUrl` (backend PR #1 fusionado)
 - [ ] Verificar CORS del bucket S3: debe permitir `PUT` desde `http://localhost:5173` y el dominio de Vercel
 - [ ] Probar la cámara en celular (requiere HTTPS: en producción, o `vite --host` con certificado)
-- [ ] Descargar reportes (bloqueado por B2)
+- [x] Generar y descargar el reporte de eventos (PDF o CSV) desde el panel
 
 ## F5 — Administrador `[SR]` · rama `feat/panel-administracion` · RF-03, RF-09
 - [x] `eventosMasReservados` tipado (B4 cerrada): top 5 `{ id, nombre, fecha, reservaciones }`
@@ -107,7 +107,7 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [x] `/admin/comentarios`: moderación con eliminación confirmada
 - [x] Tras login, el administrador va a `/admin`
 - [x] Pruebas: rutas protegidas, destino por rol y búsqueda diferida (4 nuevas, 51 en total)
-- [ ] Reportes del administrador (cuando exista la API de reportes)
+- [x] Reporte de un organizador desde Eventos filtrados por organizador
 
 ## F6 — Cierre `[SR]` · rama `chore/despliegue-y-accesibilidad`
 - [x] Revisión de accesibilidad con `web-design-guidelines`:
@@ -129,7 +129,7 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
   - [x] Pestañas de administración en varias líneas.
 - [x] Pruebas: foco al primer error (1 nueva, 52 en total).
 - [x] `.env.production` con `VITE_GOOGLE_CLIENT_ID` y `VITE_NOMBRE_API` para el build.
-- [ ] Deploy en Vercel (importar el repositorio).
+- [x] Deploy en Vercel: proyecto `eventhub-prograweb`, producción en https://eventhub-prograweb.vercel.app (cada push a `main` despliega).
 - [ ] Google Cloud: agregar el dominio de Vercel a *Authorized JavaScript origins*.
 - [ ] Backend en Render: agregar el dominio de Vercel a `CORS_ORIGINS` y cambiar `URL_FRONTEND`.
 - [ ] Bucket S3: CORS con `PUT` desde el dominio de Vercel.
@@ -140,15 +140,17 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 ---
 
 ## Reportes `[KR]` (backend + front)
-Kendall implementa RC-01, RC-02 y RC-04 en el backend y la nube. Para conectar el front se necesita de su parte:
-- [ ] Endpoint para generar reporte (ruta, roles, body, síncrono o asíncrono, forma de la respuesta con `clave`)
-- [ ] Endpoint para listar reportes (paginado), incluidos los del cron
-- [ ] Descarga por `GET /api/uploads/url?clave=reportes/...` (u otro mecanismo documentado)
-- [ ] Códigos de error documentados
-- [ ] Swagger actualizado y desplegado en Render
-- [ ] Front: botón "Generar reporte" en Mis eventos, lista con descarga en el panel del organizador y del administrador
+Kendall implementa RC-01, RC-02 y RC-04 en el backend y la nube (backend commit `b485582`).
+- [x] `POST /api/reports` síncrono, con la URL de descarga en la respuesta (ver CONTEXTO §4).
+- [x] Códigos de error: 400, 401, 403 y 502 `SERVICIO_NO_DISPONIBLE`.
+- [x] Swagger actualizado y desplegado en Render.
+- [ ] Endpoint para listar reportes generados: no existe. El front no muestra historial; cada reporte se genera al momento.
+- [x] Front: `GenerarReporte.vue` (PDF o CSV, enlace de descarga con su hora de vencimiento):
+  - En el panel del organizador.
+  - En Administración → Eventos cuando se filtra por organizador (envía `organizadorId`).
+- [x] Pruebas: formato y `organizadorId` enviados, enlace de descarga, error 502 (2 nuevas, 54 en total).
 
 ## Dependencias del backend (seguimiento)
 - [x] B1 `imagenClave` en validador y `imagenUrl` en la respuesta (backend PR #1, `feat/imagen-eventos`)
-- [ ] B2 Función serverless + API Gateway + reportes en S3
+- [x] B2 Función serverless + API Gateway + reportes en S3 (`POST /reports`)
 - [ ] B3 Cron + correo de recordatorio
