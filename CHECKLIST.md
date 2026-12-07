@@ -1,7 +1,7 @@
 # CHECKLIST — EventHub Frontend
 
 Marcar `[x]` al terminar cada punto. Cada fase se trabaja en una rama con nombre descriptivo (no `f1`, `f2`...) y se integra con un PR.
-Estado actual: **F0 y F1 completas · siguiente: F2**
+Estado actual: **F0, F1 y F2 completas · siguiente: F3**
 
 Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` SebasCR27 · `[KR]` KRS1806
 
@@ -46,20 +46,26 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] Al existir los paneles (F3–F5), redirigir tras login según rol si no hay `redirigir`
 
 ## F2 — Catálogo público `[SC]` · rama `feat/catalogo-eventos` · RF-04 (consulta), RF-07 (lectura)
-- [ ] Definir con el equipo formato de precio (brecha B5)
-- [ ] `src/api/eventos.ts`, `src/api/categorias.ts`, `src/api/comentarios.ts`
-- [ ] `utils/formato.ts`: fecha/hora local, precio, "Gratis"
-- [ ] `/eventos`: grilla de tarjetas, filtros (categoría, ciudad, desde/hasta, búsqueda), orden, paginación
-- [ ] Filtros sincronizados con la query de la URL
-- [ ] Estados: cargando (skeleton), vacío, error (con reintento por Render dormido)
-- [ ] `/eventos/:id`: detalle, cupos disponibles, organizador, estado
-- [ ] Comentarios paginados + promedio (`resumen`)
-- [ ] Botón "Reservar" (si no hay sesión → login con `redirigir`)
-- [ ] Imagen del evento (bloqueado por B1; placeholder mientras tanto)
-- [ ] Pruebas: formato y filtros→query
+- [x] Formato de precio definido: colones (₡), 0 = "Gratis" (brecha B5 cerrada)
+- [x] `src/api/eventos.ts`, `src/api/categorias.ts`, `src/api/comentarios.ts`
+- [x] `utils/formato.ts`: precio, fecha larga/corta, hora, texto de cupo y "poco cupo" (≤15 %)
+- [x] `/eventos`: grilla de tarjetas, filtros (categoría, ciudad, desde/hasta, búsqueda), orden, paginación
+- [x] Filtros sincronizados con la URL (`utils/filtrosEventos.ts`); búsqueda y ciudad con espera de 400 ms
+- [x] "Hasta" incluye el día completo en hora local (el backend compara con `$lte`)
+- [x] Filtros plegables en móvil
+- [x] Estados: cargando (skeleton), aviso si Render tarda en despertar, vacío (con y sin filtros), error con reintento
+- [x] Se ignoran respuestas viejas si el usuario cambia filtros rápido
+- [x] `/eventos/:id`: detalle, cupos, organizador, ubicación, estado, motivo si no se puede reservar
+- [x] 404 / id inválido → "Este evento no existe"
+- [x] Opiniones paginadas ("Ver más") + promedio y total (`resumen`)
+- [x] Botón "Inicia sesión para reservar" (invitado → login con `redirigir`)
+- [x] Portada tipográfica por categoría mientras no exista la imagen (B1)
+- [x] Pruebas: formato, cupo y filtros ↔ URL ↔ API (9 nuevas, 32 en total)
+- [ ] Prueba manual contra Render con eventos reales
 
 ## F3 — Asistente `[SC]` · rama `feat/reservaciones-y-entradas` · RF-05, RF-06, RF-07
 - [ ] `src/api/reservaciones.ts`, `src/api/entradas.ts`
+- [ ] Botón "Reservar" en el panel de `EventoDetalleVista` para usuarios con sesión
 - [ ] Reservar desde el detalle; manejar 409 (sin cupo / ya reservado) con mensaje del backend
 - [ ] `/mis-reservaciones`: lista paginada, filtro por estado, cancelar con confirmación
 - [ ] `/mis-entradas`: lista con estado (válida/usada/anulada)
