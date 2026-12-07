@@ -121,10 +121,10 @@ Login no exige correo verificado; si un usuario sin verificar entra con Google, 
 | POST | `/:id/comments` | 🔑 | `{ calificacion(1-5 entero), texto?(≤1000) }`. Reglas: evento no borrador ni cancelado, **ya ocurrido**, el usuario reservó, un comentario por usuario/evento |
 
 ### Reservaciones `/reservations` (🔑)
-POST `/` `{ evento }` → `{ reservacion, entrada: { id, codigo } }` 201 (409 si ya reservó o no hay cupo) · GET `/` (`status, page, limit`) · GET `/:id` · POST `/:id/cancel` (hasta **24 h** antes del evento; si no, 409).
+POST `/` `{ evento }` → `{ reservacion, entrada: { id, codigo } }` 201. **Cualquier rol** con sesión puede reservar. 409 con motivo: ya reservaste, sin cupo, ya ocurrió, no disponible. Envía correo de confirmación · GET `/` (`status, page, limit`) · GET `/:id` · POST `/:id/cancel` (hasta **24 h** antes del evento; si no, 409).
 
 ### Entradas `/tickets` (🔑)
-GET `/` (`status, page, limit`) · GET `/:id` → incluye `qr` (data URL PNG) · POST `/validate` [org, admin] `{ codigo }` donde `codigo` es **el contenido completo leído del QR** (`<codigo>.<firma>`), no `entrada.codigo`.
+GET `/` (`status, page, limit`) · GET `/:id` → incluye `qr` (data URL PNG) **solo si `estado === 'valida'`** · POST `/validate` [org, admin] `{ codigo }` donde `codigo` es **el contenido completo leído del QR** (`<codigo>.<firma>`), no `entrada.codigo`.
 
 ### Comentarios `/comments` (🔑)
 PATCH `/:id` `{ calificacion?, texto? }` (propios) · DELETE `/:id` (propios o admin → moderación).
@@ -170,8 +170,8 @@ src/
   router/       index.ts (rutas + guards; cada fase agrega sus rutas)
   layouts/      LayoutPrincipal.vue (encabezado por rol, pie)
   views/        una vista por página: <Nombre>Vista.vue
-  components/   ui/ (BotonBase, InsigniaEstado, AvisoMensaje, PaginadorLista, CampoFormulario) + carpeta por dominio (autenticacion/...)
-  composables/  lógica reutilizable con estado (useIngreso.ts)
+  components/   ui/ (BotonBase, InsigniaEstado, AvisoMensaje, PaginadorLista, CampoFormulario, EstadoVacio, DialogoConfirmacion, SelectorSegmentado) + carpeta por dominio (autenticacion/, eventos/)
+  composables/  lógica reutilizable con estado (useIngreso.ts, useListaPaginada.ts)
   utils/        funciones puras (navegacion.ts, formato.ts...)
   estilos/      principal.css (Tailwind + tokens)
   __tests__/    *.spec.ts

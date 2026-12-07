@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { PhArrowLeft, PhClock, PhMapPin, PhUsers } from '@phosphor-icons/vue'
 import { obtenerEvento } from '@/api/eventos'
+import { reservar, type ReservacionCreada } from '@/api/reservaciones'
 import { ErrorApi } from '@/api/cliente'
 import type { EstadoEvento, Evento } from '@/api/tipos'
 import { useSesionStore } from '@/stores/sesion'
@@ -39,6 +40,25 @@ const cargar = async () => {
 }
 
 watch(() => props.id, cargar, { immediate: true })
+
+const reservando = ref(false)
+const error_reserva = ref('')
+const reserva_creada = ref<ReservacionCreada | null>(null)
+
+const reservarEvento = async () => {
+  if (!evento.value) return
+  reservando.value = true
+  error_reserva.value = ''
+  try {
+    reserva_creada.value = await reservar(evento.value.id)
+    // Se vuelve a pedir el evento para mostrar el cupo real después de reservar
+    evento.value = await obtenerEvento(evento.value.id)
+  } catch (e) {
+    error_reserva.value = mensajeDeError(e)
+  } finally {
+    reservando.value = false
+  }
+}
 
 const ESTADOS: Record<EstadoEvento, { texto: string; tono: TonoInsignia }> = {
   publicado: { texto: 'Publicado', tono: 'verde' },
@@ -105,7 +125,7 @@ const motivo_sin_reserva = computed(() => {
             <p class="max-w-prose text-lg whitespace-pre-line text-tinta-suave">{{ evento.descripcion }}</p>
           </div>
 
-          <ListaComentarios :evento-id="evento.id" />
+          <ListaComentarios :evento="evento" />
         </div>
 
         <aside class="lg:sticky lg:top-24 lg:self-start">
@@ -137,8 +157,12 @@ const motivo_sin_reserva = computed(() => {
               </div>
             </dl>
 
-            <div class="border-t border-borde pt-5">
-              <p v-if="motivo_sin_reserva" class="text-sm text-tenue">{{ motivo_sin_reserva }}</p>
+            <div class="flex flex-col gap-3 border-t border-borde pt-5">
+              <template v-if="reserva_creada">
+                <AvisoMensaje tipo="exito">Reservación confirmada. Te enviamos la entrada por correo.</AvisoMensaje>
+                <BotonBase class="w-full" :a="`/mis-entradas/${reserva_creada.entrada.id}`">Ver mi entrada</BotonBase>
+              </template>
+              <p v-else-if="motivo_sin_reserva" class="text-sm text-tenue">{{ motivo_sin_reserva }}</p>
               <BotonBase
                 v-else-if="!sesion.autenticado"
                 class="w-full"
@@ -146,7 +170,11 @@ const motivo_sin_reserva = computed(() => {
               >
                 Inicia sesión para reservar
               </BotonBase>
-              <!-- Con sesión: el botón de reservar se agrega en feat/reservaciones-y-entradas -->
+              <template v-else>
+                <AvisoMensaje v-if="error_reserva" tipo="error">{{ error_reserva }}</AvisoMensaje>
+                <BotonBase class="w-full" :cargando="reservando" @click="reservarEvento">Reservar mi espacio</BotonBase>
+                <p class="text-xs text-tenue">Puedes cancelar hasta 24 horas antes del evento.</p>
+              </template>
             </div>
           </div>
         </aside>

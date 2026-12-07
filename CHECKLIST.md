@@ -1,7 +1,7 @@
 # CHECKLIST — EventHub Frontend
 
 Marcar `[x]` al terminar cada punto. Cada fase se trabaja en una rama con nombre descriptivo (no `f1`, `f2`...) y se integra con un PR.
-Estado actual: **F0, F1 y F2 completas · siguiente: F3**
+Estado actual: **F0–F3 completas · siguiente: F4**
 
 Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` SebasCR27 · `[KR]` KRS1806
 
@@ -64,15 +64,18 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] Prueba manual contra Render con eventos reales
 
 ## F3 — Asistente `[SC]` · rama `feat/reservaciones-y-entradas` · RF-05, RF-06, RF-07
-- [ ] `src/api/reservaciones.ts`, `src/api/entradas.ts`
-- [ ] Botón "Reservar" en el panel de `EventoDetalleVista` para usuarios con sesión
-- [ ] Reservar desde el detalle; manejar 409 (sin cupo / ya reservado) con mensaje del backend
-- [ ] `/mis-reservaciones`: lista paginada, filtro por estado, cancelar con confirmación
-- [ ] `/mis-entradas`: lista con estado (válida/usada/anulada)
-- [ ] `/mis-entradas/:id`: QR grande, datos del evento y asistente, apto para mostrar en celular
-- [ ] Publicar comentario y calificación (solo si el evento ya ocurrió y reservó; mostrar el error del backend si no)
-- [ ] Editar / eliminar comentario propio
-- [ ] Pruebas: flujo reservar→entrada (mock del API)
+- [x] `src/api/reservaciones.ts`, `src/api/entradas.ts`; crear/editar/eliminar en `src/api/comentarios.ts`
+- [x] Botón "Reservar mi espacio" en el detalle (cualquier rol con sesión); al reservar se recarga el cupo y se enlaza a la entrada
+- [x] 409 del backend (ya reservaste, sin cupo, ya ocurrió) se muestran tal cual
+- [x] `/mis-reservaciones`: filtro por estado, paginación, cancelar con diálogo de confirmación
+- [x] Cancelar se deshabilita con menos de 24 h (misma regla que el backend) y no se ofrece si el evento ya ocurrió
+- [x] `/mis-entradas`: lista con filtro (válidas, usadas, anuladas)
+- [x] `/mis-entradas/:id`: boleto con QR (solo si es válida), fecha de uso si se usó, aviso si se anuló
+- [x] Opinar: formulario con estrellas accesibles (radios) si el evento ya ocurrió y no está cancelado; el backend valida que reservó
+- [x] Editar / eliminar la opinión propia; el administrador puede eliminar cualquiera (moderación)
+- [x] Componentes reutilizables: `DialogoConfirmacion` (`<dialog>` nativo), `SelectorSegmentado`, `useListaPaginada`
+- [x] Pruebas: regla de 24 h, lista paginada y formulario de opinión (6 nuevas, 38 en total)
+- [ ] Prueba manual contra Render: reservar → correo → QR → cancelar → correo
 
 ## F4 — Organizador `[KR]` · rama `feat/gestion-eventos-organizador` · RF-04, RF-06 (validación), RF-08
 - [ ] `/organizador`: dashboard (resumen, ocupación, próximos, reservaciones por día en SVG)

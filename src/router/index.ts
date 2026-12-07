@@ -67,7 +67,26 @@ export const router = createRouter({
           props: true,
           meta: { titulo: 'Evento' },
         },
-        // F3: mis-reservaciones, mis-entradas, mis-entradas/:id
+        // Cualquier rol con sesión puede reservar (el backend no restringe por rol)
+        {
+          path: 'mis-reservaciones',
+          name: 'mis-reservaciones',
+          component: () => import('@/views/asistente/MisReservacionesVista.vue'),
+          meta: { titulo: 'Mis reservaciones', requiere_sesion: true },
+        },
+        {
+          path: 'mis-entradas',
+          name: 'mis-entradas',
+          component: () => import('@/views/asistente/MisEntradasVista.vue'),
+          meta: { titulo: 'Mis entradas', requiere_sesion: true },
+        },
+        {
+          path: 'mis-entradas/:id',
+          name: 'entrada',
+          component: () => import('@/views/asistente/EntradaVista.vue'),
+          props: true,
+          meta: { titulo: 'Entrada', requiere_sesion: true },
+        },
         // F4: organizador/*
         // F5: admin/*
         {
