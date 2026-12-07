@@ -108,8 +108,9 @@ const motivo_sin_reserva = computed(() => {
     <article v-else-if="evento" class="mt-6">
       <PortadaEvento :fecha="evento.fecha" :categoria="evento.categoria" :imagen-url="evento.imagenUrl" grande />
 
+      <!-- Móvil: datos, reserva y luego opiniones. Escritorio: la reserva queda fija a la derecha -->
       <div class="mt-10 grid gap-12 lg:grid-cols-[1fr_22rem]">
-        <div class="flex flex-col gap-10">
+        <div class="flex flex-col gap-10 lg:col-start-1 lg:row-start-1">
           <header class="flex flex-col gap-4">
             <InsigniaEstado v-if="evento.estado !== 'publicado'" class="self-start" :tono="ESTADOS[evento.estado].tono">
               {{ ESTADOS[evento.estado].texto }}
@@ -125,30 +126,29 @@ const motivo_sin_reserva = computed(() => {
             <p class="max-w-prose text-lg whitespace-pre-line text-tinta-suave">{{ evento.descripcion }}</p>
           </div>
 
-          <ListaComentarios :evento="evento" />
         </div>
 
-        <aside class="lg:sticky lg:top-24 lg:self-start">
+        <aside class="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
           <div class="flex flex-col gap-5 rounded-tarjeta border border-borde bg-superficie p-6">
             <p class="font-serif text-4xl text-tinta" style="letter-spacing: -0.02em">{{ formatearPrecio(evento.precio) }}</p>
 
             <dl class="flex flex-col gap-4 text-sm">
               <div class="flex gap-3">
-                <dt><PhClock :size="18" weight="bold" class="text-tenue" /><span class="sr-only">Fecha y hora</span></dt>
+                <dt><PhClock :size="18" weight="bold" class="text-tenue" aria-hidden="true" /><span class="sr-only">Fecha y hora</span></dt>
                 <dd>
                   <span class="block text-tinta first-letter:uppercase">{{ formatearFechaLarga(evento.fecha) }}</span>
                   <span class="text-tenue">{{ formatearHora(evento.fecha) }}</span>
                 </dd>
               </div>
               <div class="flex gap-3">
-                <dt><PhMapPin :size="18" weight="bold" class="text-tenue" /><span class="sr-only">Ubicación</span></dt>
+                <dt><PhMapPin :size="18" weight="bold" class="text-tenue" aria-hidden="true" /><span class="sr-only">Ubicación</span></dt>
                 <dd>
                   <span class="block text-tinta">{{ evento.ubicacion.direccion }}</span>
                   <span class="text-tenue">{{ evento.ubicacion.ciudad }}</span>
                 </dd>
               </div>
               <div class="flex gap-3">
-                <dt><PhUsers :size="18" weight="bold" class="text-tenue" /><span class="sr-only">Cupo</span></dt>
+                <dt><PhUsers :size="18" weight="bold" class="text-tenue" aria-hidden="true" /><span class="sr-only">Cupo</span></dt>
                 <dd
                   :class="esPocoCupo(evento.espaciosDisponibles, evento.capacidadMaxima) || evento.espaciosDisponibles === 0 ? 'text-rojo-texto' : 'text-tinta'"
                 >
@@ -178,6 +178,8 @@ const motivo_sin_reserva = computed(() => {
             </div>
           </div>
         </aside>
+
+        <ListaComentarios class="lg:col-start-1 lg:row-start-2" :evento="evento" />
       </div>
     </article>
   </section>
