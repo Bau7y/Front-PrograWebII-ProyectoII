@@ -6,6 +6,7 @@ import { listarCategorias } from '@/api/categorias'
 import { crearEvento, editarEvento, obtenerEvento, publicarEvento, type DatosEvento } from '@/api/eventos'
 import { ErrorApi } from '@/api/cliente'
 import type { Categoria, Evento } from '@/api/tipos'
+import { enfocarPrimerError } from '@/utils/foco'
 import { erroresPorCampo, mensajeDeError } from '@/utils/errores'
 import { aValorFechaHoraLocal } from '@/utils/fechas'
 import { cambiosEntre, datosDesdeFormulario, validarEvento, type FormularioEvento } from '@/utils/validacionesEvento'
@@ -90,7 +91,7 @@ onMounted(async () => {
 const guardar = async (modo: 'borrador' | 'publicar') => {
   error_general.value = ''
   errores.value = validarEvento(formulario)
-  if (Object.keys(errores.value).length) return
+  if (Object.keys(errores.value).length) return void enfocarPrimerError()
 
   const datos: DatosEvento = { ...datosDesdeFormulario(formulario), imagenClave: imagen_clave.value }
   guardando.value = modo
@@ -126,6 +127,7 @@ const guardar = async (modo: 'borrador' | 'publicar') => {
     }
   } catch (e) {
     errores.value = erroresPorCampo(e)
+    void enfocarPrimerError()
     error_general.value = Object.keys(errores.value).length
       ? 'Revisa los campos marcados.'
       : mensajeDeError(e)
@@ -135,7 +137,7 @@ const guardar = async (modo: 'borrador' | 'publicar') => {
 }
 
 const clase_control =
-  'w-full rounded-control border bg-superficie px-3 py-2.5 text-tinta outline-none focus:border-tinta'
+  'w-full rounded-control border bg-superficie px-3 py-2.5 text-tinta outline-none focus:border-tinta focus:ring-1 focus:ring-tinta'
 </script>
 
 <template>
@@ -175,9 +177,10 @@ const clase_control =
             rows="6"
             :maxlength="MAXIMO_DESCRIPCION"
             :aria-invalid="errores.descripcion ? 'true' : undefined"
+            aria-describedby="evento-descripcion-mensaje"
             :class="[clase_control, 'resize-y', errores.descripcion ? 'border-rojo-texto' : 'border-borde']"
           />
-          <p class="flex justify-between text-xs" :class="errores.descripcion ? 'text-rojo-texto' : 'text-tenue'">
+          <p id="evento-descripcion-mensaje" class="flex justify-between text-xs" :class="errores.descripcion ? 'text-rojo-texto' : 'text-tenue'">
             <span>{{ errores.descripcion }}</span>
             <span class="font-mono">{{ formulario.descripcion.length }}/{{ MAXIMO_DESCRIPCION }}</span>
           </p>
@@ -189,12 +192,13 @@ const clase_control =
             id="evento-categoria"
             v-model="formulario.categoria"
             :aria-invalid="errores.categoria ? 'true' : undefined"
+            :aria-describedby="errores.categoria ? 'evento-categoria-error' : undefined"
             :class="[clase_control, errores.categoria ? 'border-rojo-texto' : 'border-borde']"
           >
             <option value="" disabled>Elige una categoría</option>
             <option v-for="categoria in categorias" :key="categoria.id" :value="categoria.id">{{ categoria.nombre }}</option>
           </select>
-          <p v-if="errores.categoria" class="text-xs text-rojo-texto">{{ errores.categoria }}</p>
+          <p v-if="errores.categoria" id="evento-categoria-error" class="text-xs text-rojo-texto">{{ errores.categoria }}</p>
         </div>
 
         <fieldset class="grid gap-4 sm:grid-cols-[2fr_1fr]">

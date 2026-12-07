@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { crearCategoria, editarCategoria, eliminarCategoria, listarCategorias } from '@/api/categorias'
 import type { Categoria } from '@/api/tipos'
+import { enfocarPrimerError } from '@/utils/foco'
 import { erroresPorCampo, mensajeDeError } from '@/utils/errores'
 import CampoFormulario from '@/components/ui/CampoFormulario.vue'
 import AvisoMensaje from '@/components/ui/AvisoMensaje.vue'
@@ -45,7 +46,7 @@ const creando = ref(false)
 const crear = async () => {
   error_nueva.value = ''
   errores_nueva.value = validar(nueva.nombre, nueva.descripcion)
-  if (Object.keys(errores_nueva.value).length) return
+  if (Object.keys(errores_nueva.value).length) return void enfocarPrimerError()
   creando.value = true
   try {
     const creada = await crearCategoria({ nombre: nueva.nombre.trim(), descripcion: nueva.descripcion.trim() || undefined })
@@ -55,6 +56,7 @@ const crear = async () => {
     await cargar()
   } catch (e) {
     errores_nueva.value = erroresPorCampo(e)
+    void enfocarPrimerError()
     error_nueva.value = Object.keys(errores_nueva.value).length ? '' : mensajeDeError(e)
   } finally {
     creando.value = false
@@ -80,7 +82,7 @@ const empezarEdicion = (categoria: Categoria) => {
 const guardarEdicion = async (categoria: Categoria) => {
   error_edicion.value = ''
   errores_edicion.value = validar(edicion.nombre, edicion.descripcion)
-  if (Object.keys(errores_edicion.value).length) return
+  if (Object.keys(errores_edicion.value).length) return void enfocarPrimerError()
   // Solo se envía lo que cambió (el backend exige al menos un campo)
   const cambios: { nombre?: string; descripcion?: string } = {}
   if (edicion.nombre.trim() !== categoria.nombre) cambios.nombre = edicion.nombre.trim()
@@ -97,6 +99,7 @@ const guardarEdicion = async (categoria: Categoria) => {
     await cargar()
   } catch (e) {
     errores_edicion.value = erroresPorCampo(e)
+    void enfocarPrimerError()
     error_edicion.value = Object.keys(errores_edicion.value).length ? '' : mensajeDeError(e)
   } finally {
     guardando.value = false

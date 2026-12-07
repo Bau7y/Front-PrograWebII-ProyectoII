@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import * as authApi from '@/api/auth'
+import { enfocarPrimerError } from '@/utils/foco'
 import { erroresPorCampo, mensajeDeError } from '@/utils/errores'
 import { validarEmail } from '@/utils/validaciones'
 import TarjetaAutenticacion from '@/components/autenticacion/TarjetaAutenticacion.vue'
@@ -17,7 +18,7 @@ const enviando = ref(false)
 const enviar = async () => {
   error_general.value = ''
   error_campo.value = validarEmail(email.value) ?? undefined
-  if (error_campo.value) return
+  if (error_campo.value) return void enfocarPrimerError()
 
   enviando.value = true
   try {
@@ -25,6 +26,7 @@ const enviar = async () => {
     confirmacion.value = await authApi.solicitarRecuperacion(email.value.trim())
   } catch (error) {
     error_campo.value = erroresPorCampo(error).email
+    void enfocarPrimerError()
     error_general.value = error_campo.value ? '' : mensajeDeError(error)
   } finally {
     enviando.value = false
