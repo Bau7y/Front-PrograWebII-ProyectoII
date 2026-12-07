@@ -1,7 +1,7 @@
 # CHECKLIST — EventHub Frontend
 
 Marcar `[x]` al terminar cada punto. Cada fase se trabaja en una rama con nombre descriptivo (no `f1`, `f2`...) y se integra con un PR.
-Estado actual: **F0–F4 completas · siguiente: F5**
+Estado actual: **F0–F5 completas · siguiente: F6 (y reportes cuando el backend los tenga)**
 
 Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` SebasCR27 · `[KR]` KRS1806
 
@@ -43,7 +43,7 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [x] Pruebas: validaciones, errores, redirección y `LoginVista` (9 nuevas, 23 en total)
 - [ ] Confirmar en Google Cloud: origen `http://localhost:5173` autorizado y que `VITE_GOOGLE_CLIENT_ID` = `GOOGLE_CLIENT_ID` de Render
 - [ ] Prueba manual contra Render: registro → correo → verificar → login → recarga → logout
-- [x] Redirigir tras login según rol si no hay `redirigir` (organizador → `/organizador`; administrador pendiente de F5)
+- [x] Redirigir tras login según rol si no hay `redirigir` (organizador → `/organizador`, administrador → `/admin`)
 
 ## F2 — Catálogo público `[SC]` · rama `feat/catalogo-eventos` · RF-04 (consulta), RF-07 (lectura)
 - [x] Formato de precio definido: colones (₡), 0 = "Gratis" (brecha B5 cerrada)
@@ -96,15 +96,18 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] Probar la cámara en celular (requiere HTTPS: en producción, o `vite --host` con certificado)
 - [ ] Descargar reportes (bloqueado por B2)
 
-## F5 — Administrador `[KR]` · rama `feat/panel-administracion` · RF-03, RF-09
-- [ ] Confirmar forma de `eventosMasReservados` (B4) y tiparla
-- [ ] `/admin`: dashboard global
-- [ ] `/admin/usuarios`: lista, filtros (rol, estado, búsqueda), cambiar rol, suspender/activar
-- [ ] `/admin/categorias`: CRUD
-- [ ] `/admin/eventos`: todos los eventos con filtros de estado y organizador
-- [ ] `/admin/reservaciones`: todas, filtros
-- [ ] `/admin/comentarios`: moderación (eliminar)
-- [ ] Pruebas: acciones de administración
+## F5 — Administrador `[SR]` · rama `feat/panel-administracion` · RF-03, RF-09
+- [x] `eventosMasReservados` tipado (B4 cerrada): top 5 `{ id, nombre, fecha, reservaciones }`
+- [x] Layout de administración con pestañas; en el encabezado solo "Administración" y "Validar entradas"
+- [x] `/admin`: usuarios, eventos activos, reservaciones, ocupación, entradas, calificación promedio, categorías, reservaciones por día, top 5 y eventos por estado
+- [x] `/admin/usuarios`: búsqueda (espera de 400 ms), filtros por rol y estado, cambiar rol y suspender/reactivar con confirmación; la cuenta propia no tiene acciones (el backend responde 403)
+- [x] `/admin/categorias`: crear, editar en línea (solo lo que cambió) y eliminar; 409 por nombre duplicado o categoría con eventos
+- [x] `/admin/eventos`: todos los estados, búsqueda, filtro por organizador desde usuarios; publicar, editar, cancelar y ver reservaciones
+- [x] `/admin/reservaciones`: filtro por estado y por usuario desde la página de usuarios
+- [x] `/admin/comentarios`: moderación con eliminación confirmada
+- [x] Tras login, el administrador va a `/admin`
+- [x] Pruebas: rutas protegidas, destino por rol y búsqueda diferida (4 nuevas, 51 en total)
+- [ ] Reportes del administrador (cuando exista la API de reportes)
 
 ## F6 — Cierre `[SR]` · rama `chore/despliegue-y-accesibilidad`
 - [ ] Revisión de accesibilidad con `web-design-guidelines`
@@ -116,6 +119,15 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] Declaración de uso de IA (sección 12 del enunciado)
 
 ---
+
+## Reportes `[KR]` (backend + front)
+Kendall implementa RC-01, RC-02 y RC-04 en el backend y la nube. Para conectar el front se necesita de su parte:
+- [ ] Endpoint para generar reporte (ruta, roles, body, síncrono o asíncrono, forma de la respuesta con `clave`)
+- [ ] Endpoint para listar reportes (paginado), incluidos los del cron
+- [ ] Descarga por `GET /api/uploads/url?clave=reportes/...` (u otro mecanismo documentado)
+- [ ] Códigos de error documentados
+- [ ] Swagger actualizado y desplegado en Render
+- [ ] Front: botón "Generar reporte" en Mis eventos, lista con descarga en el panel del organizador y del administrador
 
 ## Dependencias del backend (seguimiento)
 - [x] B1 `imagenClave` en validador y `imagenUrl` en la respuesta (backend PR #1, `feat/imagen-eventos`)
