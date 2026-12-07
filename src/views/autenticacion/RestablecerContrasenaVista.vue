@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import * as authApi from '@/api/auth'
+import { enfocarPrimerError } from '@/utils/foco'
 import { erroresPorCampo, mensajeDeError } from '@/utils/errores'
 import { recolectarErrores, validarConfirmacion, validarContrasenaNueva } from '@/utils/validaciones'
 import TarjetaAutenticacion from '@/components/autenticacion/TarjetaAutenticacion.vue'
@@ -28,7 +29,7 @@ const enviar = async () => {
     contrasena: validarContrasenaNueva(formulario.contrasena),
     confirmacion: validarConfirmacion(formulario.contrasena, formulario.confirmacion),
   })
-  if (Object.keys(errores.value).length) return
+  if (Object.keys(errores.value).length) return void enfocarPrimerError()
 
   enviando.value = true
   try {
@@ -36,6 +37,7 @@ const enviar = async () => {
     token.value = ''
   } catch (error) {
     errores.value = erroresPorCampo(error)
+    void enfocarPrimerError()
     error_general.value = Object.keys(errores.value).length ? '' : mensajeDeError(error)
   } finally {
     enviando.value = false

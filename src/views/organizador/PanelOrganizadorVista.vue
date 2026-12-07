@@ -94,7 +94,7 @@ const reservaciones_por_dia = computed(() => completarDias(panel.value?.reservac
           </div>
         </dl>
 
-        <div class="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div class="rounded-tarjeta border border-borde bg-superficie p-6">
             <GraficaBarras :datos="reservaciones_por_dia" titulo="Reservaciones por día" />
           </div>

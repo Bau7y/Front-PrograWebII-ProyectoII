@@ -96,7 +96,7 @@ const alElegirFoto = async (evento: Event) => {
               type="text"
               maxlength="200"
               autocomplete="off"
-              class="min-w-0 flex-1 rounded-control border border-borde bg-superficie px-3 py-2 font-mono text-sm text-tinta outline-none focus:border-tinta"
+              class="min-w-0 flex-1 rounded-control border border-borde bg-superficie px-3 py-2 font-mono text-sm text-tinta outline-none focus:border-tinta focus:ring-1 focus:ring-tinta"
             />
             <BotonBase tipo="submit" :cargando="validando" :deshabilitado="!contenido_manual.trim()">Validar</BotonBase>
           </div>

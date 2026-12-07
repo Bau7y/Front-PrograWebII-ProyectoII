@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, useId, watch } from 'vue'
 import BotonBase from './BotonBase.vue'
 
 // <dialog> nativo: atrapa el foco, cierra con Esc y bloquea el fondo sin librerías
@@ -17,6 +17,7 @@ const props = withDefaults(
 const emit = defineEmits<{ confirmar: []; cerrar: [] }>()
 
 const dialogo = ref<HTMLDialogElement>()
+const id_titulo = useId()
 
 watch(
   () => props.abierto,
@@ -32,12 +33,12 @@ watch(
 <template>
   <dialog
     ref="dialogo"
-    class="m-auto w-[min(28rem,calc(100%-2.5rem))] rounded-tarjeta border border-borde bg-superficie p-0 text-tinta-suave backdrop:bg-tinta/30"
-    aria-labelledby="dialogo-titulo"
+    class="m-auto w-[min(28rem,calc(100%-2.5rem))] rounded-tarjeta border border-borde bg-superficie p-0 text-tinta-suave backdrop:bg-tinta/30 overscroll-contain"
+    :aria-labelledby="id_titulo"
     @close="emit('cerrar')"
   >
     <div class="flex flex-col gap-4 p-6">
-      <h2 id="dialogo-titulo" class="text-lg font-medium text-tinta">{{ titulo }}</h2>
+      <h2 :id="id_titulo" class="text-lg font-medium text-tinta">{{ titulo }}</h2>
       <div class="text-sm"><slot /></div>
       <div class="mt-2 flex justify-end gap-2">
         <BotonBase variante="secundario" :deshabilitado="cargando" @click="emit('cerrar')">{{ cancelar }}</BotonBase>

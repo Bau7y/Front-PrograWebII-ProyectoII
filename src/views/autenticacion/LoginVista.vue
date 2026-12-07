@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import * as authApi from '@/api/auth'
 import { useIngreso } from '@/composables/useIngreso'
+import { enfocarPrimerError } from '@/utils/foco'
 import { erroresPorCampo, mensajeDeError } from '@/utils/errores'
 import { recolectarErrores, validarEmail } from '@/utils/validaciones'
 import TarjetaAutenticacion from '@/components/autenticacion/TarjetaAutenticacion.vue'
@@ -25,13 +26,14 @@ const enviar = async () => {
     email: validarEmail(formulario.email),
     contrasena: formulario.contrasena ? null : 'La contraseña es obligatoria',
   })
-  if (Object.keys(errores.value).length) return
+  if (Object.keys(errores.value).length) return void enfocarPrimerError()
 
   enviando.value = true
   try {
     await completar(await authApi.iniciarSesion(formulario.email.trim(), formulario.contrasena))
   } catch (error) {
     errores.value = erroresPorCampo(error)
+    void enfocarPrimerError()
     error_general.value = Object.keys(errores.value).length ? '' : mensajeDeError(error)
   } finally {
     enviando.value = false

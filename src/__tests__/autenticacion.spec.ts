@@ -110,6 +110,16 @@ describe('LoginVista', () => {
     envoltorio.unmount()
   })
 
+  it('lleva el foco al primer campo con error', async () => {
+    const { envoltorio } = await montar()
+
+    await envoltorio.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(document.activeElement).toBe(envoltorio.find('input[type="email"]').element)
+    envoltorio.unmount()
+  })
+
   it('inicia sesión, guarda la sesión y vuelve a la ruta de redirigir', async () => {
     vi.spyOn(authApi, 'iniciarSesion').mockResolvedValue(sesion_asistente)
     const { router, envoltorio } = await montar('/login?redirigir=/eventos/42')

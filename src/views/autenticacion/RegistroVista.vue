@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import * as authApi from '@/api/auth'
 import { useIngreso } from '@/composables/useIngreso'
+import { enfocarPrimerError } from '@/utils/foco'
 import { erroresPorCampo, mensajeDeError } from '@/utils/errores'
 import {
   recolectarErrores,
@@ -36,7 +37,7 @@ const enviar = async () => {
     contrasena: validarContrasenaNueva(formulario.contrasena),
     confirmacion: validarConfirmacion(formulario.contrasena, formulario.confirmacion),
   })
-  if (Object.keys(errores.value).length) return
+  if (Object.keys(errores.value).length) return void enfocarPrimerError()
 
   enviando.value = true
   try {
@@ -48,6 +49,7 @@ const enviar = async () => {
     correo_registrado.value = usuario.email
   } catch (error) {
     errores.value = erroresPorCampo(error)
+    void enfocarPrimerError()
     error_general.value = Object.keys(errores.value).length ? '' : mensajeDeError(error)
   } finally {
     enviando.value = false

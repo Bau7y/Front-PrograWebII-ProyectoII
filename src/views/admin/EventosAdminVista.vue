@@ -47,6 +47,24 @@ const procesando = ref(false)
 const error_accion = ref('')
 const aviso = ref('')
 
+const pedir = (tipo: Accion['tipo'], evento: Evento) => {
+  accion.value = { tipo, evento }
+  aviso.value = ''
+  error_accion.value = ''
+}
+
+// Las mismas acciones se muestran en la columna de acciones (escritorio) o bajo el nombre (móvil)
+type AccionFila = { etiqueta: string; a?: string; alHacer?: () => void; peligro?: boolean }
+const accionesDe = (evento: Evento): AccionFila[] => {
+  const editable = evento.estado === 'borrador' || evento.estado === 'publicado'
+  const lista: AccionFila[] = [{ etiqueta: 'Reservaciones', a: `/organizador/eventos/${evento.id}/reservaciones` }]
+  if (editable) lista.push({ etiqueta: 'Editar', a: `/organizador/eventos/${evento.id}/editar` })
+  if (evento.estado === 'borrador') lista.push({ etiqueta: 'Publicar', alHacer: () => pedir('publicar', evento) })
+  if (editable) lista.push({ etiqueta: 'Cancelar', alHacer: () => pedir('cancelar', evento), peligro: true })
+  return lista
+}
+const clase_accion = 'rounded-control px-2.5 py-1.5 text-tenue hover:bg-hueso'
+
 const confirmar = async () => {
   if (!accion.value) return
   procesando.value = true
@@ -65,7 +83,7 @@ const confirmar = async () => {
   }
 }
 
-const clase_control = 'rounded-control border border-borde bg-superficie px-3 py-2 text-sm text-tinta outline-none focus:border-tinta'
+const clase_control = 'rounded-control border border-borde bg-superficie px-3 py-2 text-sm text-tinta outline-none focus:border-tinta focus:ring-1 focus:ring-tinta'
 </script>
 
 <template>
@@ -110,61 +128,55 @@ const clase_control = 'rounded-control border border-borde bg-superficie px-3 py
       </EstadoVacio>
 
       <template v-else>
-        <div class="overflow-x-auto rounded-tarjeta border border-borde bg-superficie">
+        <div class="relative overflow-x-auto rounded-tarjeta border border-borde bg-superficie">
           <table class="w-full text-left text-sm">
             <caption class="sr-only">Eventos</caption>
             <thead class="border-b border-borde text-xs text-tenue">
               <tr>
                 <th scope="col" class="px-5 py-3 font-medium">Evento</th>
-                <th v-if="!organizador" scope="col" class="px-5 py-3 font-medium">Organizador</th>
-                <th scope="col" class="px-5 py-3 font-medium">Fecha</th>
-                <th scope="col" class="px-5 py-3 font-medium">Estado</th>
-                <th scope="col" class="px-5 py-3 font-medium">Cupo</th>
-                <th scope="col" class="px-5 py-3 font-medium"><span class="sr-only">Acciones</span></th>
+                <th v-if="!organizador" scope="col" class="hidden px-5 py-3 font-medium lg:table-cell">Organizador</th>
+                <th scope="col" class="hidden px-5 py-3 font-medium sm:table-cell">Fecha</th>
+                <th scope="col" class="hidden px-5 py-3 font-medium sm:table-cell">Estado</th>
+                <th scope="col" class="hidden px-5 py-3 font-medium md:table-cell">Cupo</th>
+                <th scope="col" class="hidden px-5 py-3 font-medium lg:table-cell"><span class="sr-only">Acciones</span></th>
               </tr>
             </thead>
             <tbody class="divide-y divide-borde">
               <tr v-for="evento in elementos" :key="evento.id">
-                <td class="max-w-64 px-5 py-3">
-                  <RouterLink :to="`/eventos/${evento.id}`" class="block truncate text-tinta hover:underline">{{ evento.nombre }}</RouterLink>
+                <td class="px-5 py-3 lg:max-w-64">
+                  <RouterLink :to="`/eventos/${evento.id}`" class="block text-tinta hover:underline lg:truncate">{{ evento.nombre }}</RouterLink>
                   <span class="text-xs text-tenue">{{ evento.categoria.nombre }} · {{ evento.ubicacion.ciudad }}</span>
+                  <span v-if="!organizador" class="block text-xs text-tenue lg:hidden">{{ evento.organizador.nombre }}</span>
+                  <!-- En móvil, fecha y estado van bajo el nombre -->
+                  <span class="mt-1.5 flex flex-wrap items-center gap-2 sm:hidden">
+                    <InsigniaEstado :tono="ESTADOS_EVENTO[evento.estado].tono">{{ ESTADOS_EVENTO[evento.estado].texto }}</InsigniaEstado>
+                    <span class="font-mono text-xs text-tenue">{{ formatearFechaCorta(evento.fecha) }} · {{ formatearHora(evento.fecha) }}</span>
+                  </span>
+                  <span class="-ml-2.5 mt-1.5 flex flex-wrap gap-1 lg:hidden">
+                    <template v-for="item in accionesDe(evento)" :key="item.etiqueta">
+                      <RouterLink v-if="item.a" :to="item.a" :class="[clase_accion, 'hover:text-tinta']">{{ item.etiqueta }}</RouterLink>
+                      <button v-else type="button" :class="[clase_accion, item.peligro ? 'hover:text-rojo-texto' : 'hover:text-tinta']" @click="item.alHacer?.()">
+                        {{ item.etiqueta }}
+                      </button>
+                    </template>
+                  </span>
                 </td>
-                <td v-if="!organizador" class="px-5 py-3 whitespace-nowrap text-tenue">{{ evento.organizador.nombre }}</td>
-                <td class="px-5 py-3 font-mono text-xs whitespace-nowrap text-tenue">
+                <td v-if="!organizador" class="hidden px-5 py-3 whitespace-nowrap text-tenue lg:table-cell">{{ evento.organizador.nombre }}</td>
+                <td class="hidden px-5 py-3 font-mono text-xs whitespace-nowrap text-tenue sm:table-cell">
                   {{ formatearFechaCorta(evento.fecha) }} · {{ formatearHora(evento.fecha) }}
                 </td>
-                <td class="px-5 py-3"><InsigniaEstado :tono="ESTADOS_EVENTO[evento.estado].tono">{{ ESTADOS_EVENTO[evento.estado].texto }}</InsigniaEstado></td>
-                <td class="px-5 py-3 font-mono text-xs text-tenue">
+                <td class="hidden px-5 py-3 sm:table-cell"><InsigniaEstado :tono="ESTADOS_EVENTO[evento.estado].tono">{{ ESTADOS_EVENTO[evento.estado].texto }}</InsigniaEstado></td>
+                <td class="hidden px-5 py-3 font-mono text-xs text-tenue md:table-cell">
                   {{ evento.capacidadMaxima - evento.espaciosDisponibles }}/{{ evento.capacidadMaxima }}
                 </td>
-                <td class="px-5 py-3">
-                  <div class="flex min-w-40 flex-wrap justify-end gap-1">
-                    <RouterLink :to="`/organizador/eventos/${evento.id}/reservaciones`" class="rounded-control px-2.5 py-1.5 text-tenue hover:bg-hueso hover:text-tinta">
-                      Reservaciones
-                    </RouterLink>
-                    <RouterLink
-                      v-if="evento.estado === 'borrador' || evento.estado === 'publicado'"
-                      :to="`/organizador/eventos/${evento.id}/editar`"
-                      class="rounded-control px-2.5 py-1.5 text-tenue hover:bg-hueso hover:text-tinta"
-                    >
-                      Editar
-                    </RouterLink>
-                    <button
-                      v-if="evento.estado === 'borrador'"
-                      type="button"
-                      class="rounded-control px-2.5 py-1.5 text-tenue hover:bg-hueso hover:text-tinta"
-                      @click="accion = { tipo: 'publicar', evento }; aviso = ''; error_accion = ''"
-                    >
-                      Publicar
-                    </button>
-                    <button
-                      v-if="evento.estado === 'borrador' || evento.estado === 'publicado'"
-                      type="button"
-                      class="rounded-control px-2.5 py-1.5 text-tenue hover:bg-hueso hover:text-rojo-texto"
-                      @click="accion = { tipo: 'cancelar', evento }; aviso = ''; error_accion = ''"
-                    >
-                      Cancelar
-                    </button>
+                <td class="hidden px-5 py-3 lg:table-cell">
+                  <div class="flex flex-wrap justify-end gap-1">
+                    <template v-for="item in accionesDe(evento)" :key="item.etiqueta">
+                      <RouterLink v-if="item.a" :to="item.a" :class="[clase_accion, 'hover:text-tinta']">{{ item.etiqueta }}</RouterLink>
+                      <button v-else type="button" :class="[clase_accion, item.peligro ? 'hover:text-rojo-texto' : 'hover:text-tinta']" @click="item.alHacer?.()">
+                        {{ item.etiqueta }}
+                      </button>
+                    </template>
                   </div>
                 </td>
               </tr>

@@ -67,33 +67,36 @@ const quitarUsuario = () => router.replace({ query: {} })
       </EstadoVacio>
 
       <template v-else>
-        <div class="overflow-x-auto rounded-tarjeta border border-borde bg-superficie">
+        <div class="relative overflow-x-auto rounded-tarjeta border border-borde bg-superficie">
           <table class="w-full text-left text-sm">
             <caption class="sr-only">Reservaciones</caption>
             <thead class="border-b border-borde text-xs text-tenue">
               <tr>
                 <th scope="col" class="px-5 py-3 font-medium">Asistente</th>
                 <th scope="col" class="px-5 py-3 font-medium">Evento</th>
-                <th scope="col" class="px-5 py-3 font-medium">Estado</th>
-                <th scope="col" class="px-5 py-3 font-medium">Reservó</th>
+                <th scope="col" class="hidden px-5 py-3 font-medium sm:table-cell">Estado</th>
+                <th scope="col" class="hidden px-5 py-3 font-medium md:table-cell">Reservó</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-borde">
               <tr v-for="reservacion in elementos" :key="reservacion.id">
                 <td class="px-5 py-3">
                   <span class="block text-tinta">{{ reservacion.asistente.nombre }}</span>
-                  <span class="text-xs text-tenue">{{ reservacion.asistente.email }}</span>
+                  <span class="block text-xs break-all text-tenue">{{ reservacion.asistente.email }}</span>
+                  <InsigniaEstado class="mt-1.5 sm:hidden" :tono="ESTADOS_RESERVACION[reservacion.estado].tono">
+                    {{ ESTADOS_RESERVACION[reservacion.estado].texto }}
+                  </InsigniaEstado>
                 </td>
-                <td class="max-w-64 px-5 py-3">
+                <td class="max-w-40 px-5 py-3 sm:max-w-64">
                   <RouterLink :to="`/eventos/${reservacion.evento.id}`" class="block truncate text-tinta hover:underline">
                     {{ reservacion.evento.nombre }}
                   </RouterLink>
                   <span class="font-mono text-xs text-tenue">{{ formatearFechaCorta(reservacion.evento.fecha) }}</span>
                 </td>
-                <td class="px-5 py-3">
+                <td class="hidden px-5 py-3 sm:table-cell">
                   <InsigniaEstado :tono="ESTADOS_RESERVACION[reservacion.estado].tono">{{ ESTADOS_RESERVACION[reservacion.estado].texto }}</InsigniaEstado>
                 </td>
-                <td class="px-5 py-3 font-mono text-xs whitespace-nowrap text-tenue">
+                <td class="hidden px-5 py-3 font-mono text-xs whitespace-nowrap text-tenue md:table-cell">
                   {{ formatearFechaCorta(reservacion.creadaEn) }} · {{ formatearHora(reservacion.creadaEn) }}
                 </td>
               </tr>

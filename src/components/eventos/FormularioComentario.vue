@@ -58,7 +58,7 @@ const enviar = async () => {
         v-model="texto"
         rows="3"
         :maxlength="MAXIMO_TEXTO"
-        class="w-full resize-y rounded-control border bg-superficie px-3 py-2.5 text-tinta outline-none focus:border-tinta"
+        class="w-full resize-y rounded-control border bg-superficie px-3 py-2.5 text-tinta outline-none focus:border-tinta focus:ring-1 focus:ring-tinta"
         :class="errores.texto ? 'border-rojo-texto' : 'border-borde'"
       />
       <p class="flex justify-between text-xs" :class="errores.texto ? 'text-rojo-texto' : 'text-tenue'">

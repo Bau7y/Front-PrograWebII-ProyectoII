@@ -85,7 +85,7 @@ const guardarEstado = async () => {
   }
 }
 
-const clase_control = 'rounded-control border border-borde bg-superficie px-3 py-2 text-sm text-tinta outline-none focus:border-tinta'
+const clase_control = 'rounded-control border border-borde bg-superficie px-3 py-2 text-sm text-tinta outline-none focus:border-tinta focus:ring-1 focus:ring-tinta'
 </script>
 
 <template>
@@ -128,15 +128,15 @@ const clase_control = 'rounded-control border border-borde bg-superficie px-3 py
       </EstadoVacio>
 
       <template v-else>
-        <div class="overflow-x-auto rounded-tarjeta border border-borde bg-superficie">
+        <div class="relative overflow-x-auto rounded-tarjeta border border-borde bg-superficie">
           <table class="w-full text-left text-sm">
             <caption class="sr-only">Usuarios registrados</caption>
             <thead class="border-b border-borde text-xs text-tenue">
               <tr>
                 <th scope="col" class="px-5 py-3 font-medium">Usuario</th>
-                <th scope="col" class="px-5 py-3 font-medium">Rol</th>
-                <th scope="col" class="px-5 py-3 font-medium">Estado</th>
-                <th scope="col" class="px-5 py-3 font-medium">Registro</th>
+                <th scope="col" class="hidden px-5 py-3 font-medium sm:table-cell">Rol</th>
+                <th scope="col" class="hidden px-5 py-3 font-medium sm:table-cell">Estado</th>
+                <th scope="col" class="hidden px-5 py-3 font-medium lg:table-cell">Registro</th>
                 <th scope="col" class="px-5 py-3 font-medium"><span class="sr-only">Acciones</span></th>
               </tr>
             </thead>
@@ -150,14 +150,19 @@ const clase_control = 'rounded-control border border-borde bg-superficie px-3 py
                   <span class="text-xs text-tenue">
                     {{ usuario.email }}<template v-if="!usuario.correoVerificado"> · sin verificar</template>
                   </span>
+                  <!-- En móvil, rol y estado van bajo el nombre -->
+                  <span class="mt-1.5 flex flex-wrap gap-1.5 sm:hidden">
+                    <InsigniaEstado :tono="ROLES[usuario.rol].tono">{{ ROLES[usuario.rol].texto }}</InsigniaEstado>
+                    <InsigniaEstado :tono="ESTADOS_USUARIO[usuario.estado].tono">{{ ESTADOS_USUARIO[usuario.estado].texto }}</InsigniaEstado>
+                  </span>
                 </td>
-                <td class="px-5 py-3"><InsigniaEstado :tono="ROLES[usuario.rol].tono">{{ ROLES[usuario.rol].texto }}</InsigniaEstado></td>
-                <td class="px-5 py-3">
+                <td class="hidden px-5 py-3 sm:table-cell"><InsigniaEstado :tono="ROLES[usuario.rol].tono">{{ ROLES[usuario.rol].texto }}</InsigniaEstado></td>
+                <td class="hidden px-5 py-3 sm:table-cell">
                   <InsigniaEstado :tono="ESTADOS_USUARIO[usuario.estado].tono">{{ ESTADOS_USUARIO[usuario.estado].texto }}</InsigniaEstado>
                 </td>
-                <td class="px-5 py-3 font-mono text-xs text-tenue">{{ formatearFechaCorta(usuario.creadoEn) }}</td>
+                <td class="hidden px-5 py-3 font-mono text-xs text-tenue lg:table-cell">{{ formatearFechaCorta(usuario.creadoEn) }}</td>
                 <td class="px-5 py-3">
-                  <div class="flex justify-end gap-1 whitespace-nowrap">
+                  <div class="flex flex-wrap justify-end gap-1 whitespace-nowrap">
                     <RouterLink
                       v-if="usuario.rol !== 'asistente'"
                       :to="{ path: '/admin/eventos', query: { organizador: usuario.id, nombre: usuario.nombre } }"

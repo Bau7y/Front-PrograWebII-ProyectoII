@@ -68,27 +68,34 @@ const { elementos, paginacion, pagina, cargando, error, cargar } = useListaPagin
       </EstadoVacio>
 
       <template v-else>
-        <div class="overflow-x-auto rounded-tarjeta border border-borde bg-superficie">
+        <div class="relative overflow-x-auto rounded-tarjeta border border-borde bg-superficie">
           <table class="w-full text-left text-sm">
             <caption class="sr-only">Asistentes con reservación</caption>
             <thead class="border-b border-borde text-xs text-tenue">
               <tr>
                 <th scope="col" class="px-5 py-3 font-medium">Asistente</th>
-                <th scope="col" class="px-5 py-3 font-medium">Correo</th>
+                <th scope="col" class="hidden px-5 py-3 font-medium sm:table-cell">Correo</th>
                 <th scope="col" class="px-5 py-3 font-medium">Estado</th>
-                <th scope="col" class="px-5 py-3 font-medium">Reservó</th>
+                <th scope="col" class="hidden px-5 py-3 font-medium sm:table-cell">Reservó</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-borde">
               <tr v-for="reservacion in elementos" :key="reservacion.id">
-                <td class="px-5 py-3 text-tinta">{{ reservacion.asistente.nombre }}</td>
-                <td class="px-5 py-3 text-tenue">{{ reservacion.asistente.email }}</td>
+                <td class="px-5 py-3 text-tinta">
+                  {{ reservacion.asistente.nombre }}
+                  <!-- En móvil el correo y la fecha van bajo el nombre: la tabla no necesita desplazarse -->
+                  <span class="block text-xs break-all text-tenue sm:hidden">{{ reservacion.asistente.email }}</span>
+                  <span class="block font-mono text-xs text-tenue sm:hidden">
+                    {{ formatearFechaCorta(reservacion.creadaEn) }} · {{ formatearHora(reservacion.creadaEn) }}
+                  </span>
+                </td>
+                <td class="hidden px-5 py-3 text-tenue sm:table-cell">{{ reservacion.asistente.email }}</td>
                 <td class="px-5 py-3">
                   <InsigniaEstado :tono="ESTADOS_RESERVACION[reservacion.estado].tono">
                     {{ ESTADOS_RESERVACION[reservacion.estado].texto }}
                   </InsigniaEstado>
                 </td>
-                <td class="px-5 py-3 font-mono text-xs text-tenue">
+                <td class="hidden px-5 py-3 font-mono text-xs text-tenue sm:table-cell">
                   {{ formatearFechaCorta(reservacion.creadaEn) }} · {{ formatearHora(reservacion.creadaEn) }}
                 </td>
               </tr>

@@ -46,7 +46,7 @@ const limpiar = () => {
 }
 
 const clase_control =
-  'w-full rounded-control border border-borde bg-superficie px-3 py-2 text-sm text-tinta outline-none focus:border-tinta'
+  'w-full rounded-control border border-borde bg-superficie px-3 py-2 text-sm text-tinta outline-none focus:border-tinta focus:ring-1 focus:ring-tinta'
 </script>
 
 <template>

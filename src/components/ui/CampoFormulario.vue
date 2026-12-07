@@ -22,6 +22,8 @@ const id = useId()
 const id_mensaje = `${id}-mensaje`
 const visible = ref(false)
 
+// Correo y contraseña: sin corrector ni mayúscula automática (el teclado móvil la agrega)
+const sin_corrector = computed(() => props.tipo === 'email' || props.tipo === 'password')
 const tipo_efectivo = computed(() => (props.tipo === 'password' && visible.value ? 'text' : props.tipo))
 const mensaje = computed(() => props.error ?? props.ayuda)
 </script>
@@ -36,10 +38,12 @@ const mensaje = computed(() => props.error ?? props.ayuda)
         v-model="valor"
         :type="tipo_efectivo"
         :autocomplete="autocompletar"
+        :spellcheck="sin_corrector ? false : undefined"
+        :autocapitalize="sin_corrector ? 'off' : undefined"
         :required="requerido"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="mensaje ? id_mensaje : undefined"
-        class="w-full rounded-control border bg-superficie px-3 py-2.5 text-tinta transition-colors outline-none placeholder:text-tenue focus:border-tinta"
+        class="w-full rounded-control border bg-superficie px-3 py-2.5 text-tinta transition-colors outline-none placeholder:text-tenue focus:border-tinta focus:ring-1 focus:ring-tinta"
         :class="[error ? 'border-rojo-texto' : 'border-borde', tipo === 'password' ? 'pr-20' : '']"
       />
       <button
