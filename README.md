@@ -3,7 +3,7 @@
 SPA en Vue 3 + TypeScript que consume el [API de EventHub](https://github.com/KRS1806/Backend-API-PrograWeb) por HTTP.
 Proyecto final de Programación Web II, UTN Sede San Carlos.
 
-- Producción: `https://<dominio-de-vercel>` *(completar al desplegar)*
+- Producción: https://eventhub-prograweb.vercel.app
 - API: https://backend-api-prograweb.onrender.com · Swagger en [`/docs`](https://backend-api-prograweb.onrender.com/docs/)
 - Contrato del API, decisiones técnicas y convenciones: [CONTEXTO.md](CONTEXTO.md)
 - Avance por fases: [CHECKLIST.md](CHECKLIST.md)
