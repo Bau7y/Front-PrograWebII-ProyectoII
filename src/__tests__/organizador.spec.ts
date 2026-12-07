@@ -1,4 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { ErrorApi } from '@/api/cliente'
+import * as reportesApi from '@/api/reportes'
+import GenerarReporte from '@/components/organizador/GenerarReporte.vue'
 import { ErrorSubida, subirImagenDeEvento } from '@/api/almacenamiento'
 import { completarDias } from '@/utils/fechas'
 import { cambiosEntre, datosDesdeFormulario, validarEvento, type FormularioEvento } from '@/utils/validacionesEvento'
@@ -104,5 +108,45 @@ describe('destino tras iniciar sesión', () => {
   it('el organizador va a su panel; el resto al catálogo', () => {
     expect(rutaInicioPorRol('organizador')).toBe('/organizador')
     expect(rutaInicioPorRol('asistente')).toBe('/eventos')
+  })
+})
+
+describe('reporte de eventos', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const montarReporte = (props: { organizadorId?: string } = {}) => mount(GenerarReporte, { props })
+
+  it('pide el formato elegido y muestra el enlace de descarga', async () => {
+    const generar = vi.spyOn(reportesApi, 'generarReporte').mockResolvedValue({
+      url: 'https://s3.prueba/reportes/o1/reporte.csv?firma=x',
+      clave: 'reportes/o1/reporte.csv',
+      expiraEnSegundos: 900,
+      formato: 'csv',
+      eventos: 3,
+    })
+    const envoltorio = montarReporte({ organizadorId: 'o1' })
+
+    await envoltorio.findAll('button').find((b) => b.text() === 'CSV')!.trigger('click')
+    await envoltorio.findAll('button').find((b) => b.text() === 'Generar reporte')!.trigger('click')
+    await flushPromises()
+
+    expect(generar).toHaveBeenCalledWith({ formato: 'csv', organizadorId: 'o1' })
+    expect(envoltorio.text()).toContain('Reporte listo: 3 eventos.')
+    const enlace = envoltorio.find('a')
+    expect(enlace.attributes('href')).toBe('https://s3.prueba/reportes/o1/reporte.csv?firma=x')
+    expect(enlace.text()).toBe('Descargar CSV')
+  })
+
+  it('muestra el mensaje del backend si la función de reportes falla (502)', async () => {
+    vi.spyOn(reportesApi, 'generarReporte').mockRejectedValue(
+      new ErrorApi(502, { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'No se pudo generar el reporte' }),
+    )
+    const envoltorio = montarReporte()
+
+    await envoltorio.findAll('button').find((b) => b.text() === 'Generar reporte')!.trigger('click')
+    await flushPromises()
+
+    expect(envoltorio.find('[role="alert"]').text()).toBe('No se pudo generar el reporte')
+    expect(envoltorio.find('a').exists()).toBe(false)
   })
 })
