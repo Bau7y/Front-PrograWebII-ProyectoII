@@ -106,7 +106,7 @@ const motivo_sin_reserva = computed(() => {
     </div>
 
     <article v-else-if="evento" class="mt-6">
-      <PortadaEvento :fecha="evento.fecha" :categoria="evento.categoria" grande />
+      <PortadaEvento :fecha="evento.fecha" :categoria="evento.categoria" :imagen-url="evento.imagenUrl" grande />
 
       <div class="mt-10 grid gap-12 lg:grid-cols-[1fr_22rem]">
         <div class="flex flex-col gap-10">
