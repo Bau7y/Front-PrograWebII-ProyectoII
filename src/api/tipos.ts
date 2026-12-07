@@ -196,6 +196,17 @@ export interface DashboardAdministrador {
   reservacionesPorDia: ConteoPorDia[]
 }
 
+// POST /reports (reportes.service.js): la Lambda genera el archivo en S3 y el backend devuelve
+// una URL firmada de descarga que vence en 15 minutos
+export type FormatoReporte = 'pdf' | 'csv'
+export interface ReporteGenerado {
+  url: string
+  clave: string
+  expiraEnSegundos: number
+  formato: FormatoReporte
+  eventos: number
+}
+
 export interface Salud {
   estado: string
   baseDatos: 'conectada' | 'desconectada'
