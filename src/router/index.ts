@@ -87,7 +87,45 @@ export const router = createRouter({
           props: true,
           meta: { titulo: 'Entrada', requiere_sesion: true },
         },
-        // F4: organizador/*
+        // Gestión de eventos: organizador (sus eventos) y administrador (cualquiera; el backend lo permite)
+        {
+          path: 'organizador',
+          name: 'organizador',
+          component: () => import('@/views/organizador/PanelOrganizadorVista.vue'),
+          meta: { titulo: 'Panel', roles: ['organizador', 'administrador'] },
+        },
+        {
+          path: 'organizador/eventos',
+          name: 'mis-eventos',
+          component: () => import('@/views/organizador/MisEventosVista.vue'),
+          meta: { titulo: 'Mis eventos', roles: ['organizador', 'administrador'] },
+        },
+        {
+          path: 'organizador/eventos/nuevo',
+          name: 'nuevo-evento',
+          component: () => import('@/views/organizador/FormularioEventoVista.vue'),
+          meta: { titulo: 'Nuevo evento', roles: ['organizador', 'administrador'] },
+        },
+        {
+          path: 'organizador/eventos/:id/editar',
+          name: 'editar-evento',
+          component: () => import('@/views/organizador/FormularioEventoVista.vue'),
+          props: true,
+          meta: { titulo: 'Editar evento', roles: ['organizador', 'administrador'] },
+        },
+        {
+          path: 'organizador/eventos/:id/reservaciones',
+          name: 'reservaciones-evento',
+          component: () => import('@/views/organizador/ReservacionesEventoVista.vue'),
+          props: true,
+          meta: { titulo: 'Reservaciones del evento', roles: ['organizador', 'administrador'] },
+        },
+        {
+          path: 'organizador/validar',
+          name: 'validar-entradas',
+          component: () => import('@/views/organizador/ValidarEntradasVista.vue'),
+          meta: { titulo: 'Validar entradas', roles: ['organizador', 'administrador'] },
+        },
         // F5: admin/*
         {
           path: 'no-autorizado',

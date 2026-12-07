@@ -5,6 +5,7 @@ import type { Sesion } from '@/api/tipos'
 import { useSesionStore } from '@/stores/sesion'
 import { mensajeDeError } from '@/utils/errores'
 import { destinoSeguro } from '@/utils/redireccion'
+import { rutaInicioPorRol } from '@/utils/navegacion'
 
 // Lógica compartida por login y registro: guardar la sesión y volver a donde iba el usuario.
 export const useIngreso = () => {
@@ -17,7 +18,7 @@ export const useIngreso = () => {
 
   const completar = async (datos: Sesion) => {
     sesion.establecer(datos)
-    await router.replace(destinoSeguro(ruta.query.redirigir))
+    await router.replace(destinoSeguro(ruta.query.redirigir, rutaInicioPorRol(datos.usuario.rol)))
   }
 
   const ingresarConGoogle = async (credencial: string) => {

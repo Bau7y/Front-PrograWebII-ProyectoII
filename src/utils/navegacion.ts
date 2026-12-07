@@ -29,3 +29,6 @@ const ENLACES_POR_ROL: Record<Rol, EnlaceNavegacion[]> = {
 
 export const enlacesParaRol = (rol: Rol | null): EnlaceNavegacion[] =>
   rol ? [...ENLACES_PUBLICOS, ...ENLACES_POR_ROL[rol]] : ENLACES_PUBLICOS
+
+// Destino tras iniciar sesión cuando no hay ?redirigir=. El panel de administración se agrega en feat/panel-administracion
+export const rutaInicioPorRol = (rol: Rol): string => (rol === 'organizador' ? '/organizador' : '/eventos')
