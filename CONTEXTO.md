@@ -99,7 +99,9 @@ Leyenda: 🔓 público · 🔑 con sesión · rol entre corchetes.
 | POST | `/logout` | cookie | — | `{ mensaje }` |
 | GET | `/me` | 🔑 | — | `{ usuario }` |
 
-Enlaces de correo (frontend debe tener estas rutas): `/verify-email?token=...` y `/reset-password?token=...`.
+Enlaces de correo (rutas fijas del backend, implementadas): `/verify-email?token=...` y `/reset-password?token=...`. Ambas vistas quitan el token de la URL al leerlo.
+Rutas propias del front: `/login`, `/registro`, `/recuperar-contrasena` (solo invitados).
+Login no exige correo verificado; si un usuario sin verificar entra con Google, el backend descarta su contraseña (anti secuestro de cuenta).
 
 ### Categorías `/categories`
 | GET `/` 🔓 → `{ categorias: Categoria[] }` (sin paginar) · POST `/` [admin] `{ nombre(2-60), descripcion?(≤300) }` · PATCH `/:id` [admin] · DELETE `/:id` [admin] |
@@ -168,7 +170,8 @@ src/
   router/       index.ts (rutas + guards; cada fase agrega sus rutas)
   layouts/      LayoutPrincipal.vue (encabezado por rol, pie)
   views/        una vista por página: <Nombre>Vista.vue
-  components/   ui/ (genéricos: BotonBase, InsigniaEstado, AvisoMensaje, PaginadorLista) + carpeta por dominio
+  components/   ui/ (BotonBase, InsigniaEstado, AvisoMensaje, PaginadorLista, CampoFormulario) + carpeta por dominio (autenticacion/...)
+  composables/  lógica reutilizable con estado (useIngreso.ts)
   utils/        funciones puras (navegacion.ts, formato.ts...)
   estilos/      principal.css (Tailwind + tokens)
   __tests__/    *.spec.ts
