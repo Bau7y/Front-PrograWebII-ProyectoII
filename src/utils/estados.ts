@@ -1,5 +1,12 @@
-import type { EstadoEntrada, EstadoReservacion } from '@/api/tipos'
+import type { EstadoEntrada, EstadoEvento, EstadoReservacion } from '@/api/tipos'
 import type { TonoInsignia } from '@/components/ui/InsigniaEstado.vue'
+
+export const ESTADOS_EVENTO: Record<EstadoEvento, { texto: string; tono: TonoInsignia }> = {
+  borrador: { texto: 'Borrador', tono: 'amarillo' },
+  publicado: { texto: 'Publicado', tono: 'verde' },
+  finalizado: { texto: 'Finalizado', tono: 'neutro' },
+  cancelado: { texto: 'Cancelado', tono: 'rojo' },
+}
 
 export const ESTADOS_RESERVACION: Record<EstadoReservacion, { texto: string; tono: TonoInsignia }> = {
   confirmada: { texto: 'Confirmada', tono: 'verde' },
