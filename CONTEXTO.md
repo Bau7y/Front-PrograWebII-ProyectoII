@@ -22,6 +22,8 @@ Si algo no está en este archivo, se confirma en el código del backend antes de
 | Estilos | Tailwind CSS v4 (`@tailwindcss/vite`) | Tokens en `@theme` dentro de `src/estilos/principal.css` (kebab-case, requerido por Tailwind). Variables propias fuera de `@theme` en `snake_case`. Solo se emiten las clases usadas. |
 | Dirección visual | Skill `minimalist-ui` | Monocromo cálido, Geist + Instrument Serif, bordes `#EAEAEA`, radios 6/12 px, sin sombras fuertes ni gradientes, sin emojis. |
 | Iconos | `@phosphor-icons/vue` (peso `bold`) | Importación por icono (tree-shaking). |
+| Lector QR | `jsqr` | Funciona en todos los navegadores (`BarcodeDetector` no existe en Chrome de Windows, Firefox ni Safari). Se carga con `import()` solo en `/organizador/validar`. |
+| Gráficas | SVG propio (`GraficaBarras.vue`) | Una sola gráfica de barras: no justifica una librería; incluye tabla oculta para lectores de pantalla. |
 | Pruebas | Vitest + @vue/test-utils + jsdom | `yarn test`. |
 | Gestor | **yarn** (v1) | No mezclar con npm: solo `yarn.lock`. |
 | Deploy | Vercel | `vercel.json` reescribe `/api/*` → Render (mismo origen, la cookie no es de terceros) y el resto → `index.html`. |
@@ -112,9 +114,9 @@ Login no exige correo verificado; si un usuario sin verificar entra con Google, 
 | GET | `/` | 🔓 | Solo publicados **y con fecha futura** (`from` anterior a hoy se ignora). Query: `category, city, from, to, search, sort, page, limit`. `sort`: `date` (def.), `-date`, `price`, `-price`, `name`, `-name`. |
 | GET | `/mine` | [org, admin] | Query: `status, sort(def. -date), page, limit` |
 | GET | `/:id` | 🔓 (sesión opcional) | Borradores solo visibles para su dueño/admin |
-| POST | `/` | [org, admin] | `{ nombre(3-150), descripcion(10-3000), categoria(id), ubicacion:{direccion, ciudad}, fecha(futura, ISO), capacidadMaxima(1-100000), precio(≥0, def. 0) }` → `{ evento }` 201 (queda en `borrador`) |
-| PATCH | `/:id` | [org dueño, admin] | Mismos campos opcionales; capacidad no menor a reservas confirmadas |
-| POST | `/:id/publish` | [org dueño, admin] | Falla si la fecha ya pasó |
+| POST | `/` | [org, admin] | `{ nombre(3-150), descripcion(10-3000), categoria(id), ubicacion:{direccion, ciudad}, fecha(futura, ISO), capacidadMaxima(1-100000), precio(≥0, ≤10 000 000, def. 0), imagenClave?(eventos/<uuid>.jpg\|png\|webp) }` → `{ evento }` 201 (queda en `borrador`) |
+| PATCH | `/:id` | [org dueño, admin] | Mismos campos opcionales (al menos uno); `imagenClave: null` quita la imagen; capacidad no menor a reservas confirmadas. Solo `borrador` o `publicado`. El front envía solo lo que cambió |
+| POST | `/:id/publish` | [org dueño, admin] | Solo desde `borrador`; falla si la fecha ya pasó |
 | POST | `/:id/cancel` | [org dueño, admin] | Cancela reservaciones asociadas |
 | GET | `/:id/reservations` | [org dueño, admin] | Query `status, page, limit` → `ReservacionDeEvento[]` |
 | GET | `/:id/comments` | 🔓 | Paginado + `resumen: { promedio, total }` |
@@ -124,7 +126,7 @@ Login no exige correo verificado; si un usuario sin verificar entra con Google, 
 POST `/` `{ evento }` → `{ reservacion, entrada: { id, codigo } }` 201. **Cualquier rol** con sesión puede reservar. 409 con motivo: ya reservaste, sin cupo, ya ocurrió, no disponible. Envía correo de confirmación · GET `/` (`status, page, limit`) · GET `/:id` · POST `/:id/cancel` (hasta **24 h** antes del evento; si no, 409).
 
 ### Entradas `/tickets` (🔑)
-GET `/` (`status, page, limit`) · GET `/:id` → incluye `qr` (data URL PNG) **solo si `estado === 'valida'`** · POST `/validate` [org, admin] `{ codigo }` donde `codigo` es **el contenido completo leído del QR** (`<codigo>.<firma>`), no `entrada.codigo`.
+GET `/` (`status, page, limit`) · GET `/:id` → incluye `qr` (data URL PNG) **solo si `estado === 'valida'`** · POST `/validate` [org, admin] `{ codigo }` donde `codigo` es **el contenido completo leído del QR** (`<codigo>.<firma>` HMAC), no `entrada.codigo`: ese contenido solo existe dentro de la imagen QR, por eso el front lo lee con cámara o foto (jsQR). Marca la entrada como `usada`. Errores: 400 QR inválido, 404, 403 evento ajeno, 409 usada/anulada/evento no activo.
 
 ### Comentarios `/comments` (🔑)
 PATCH `/:id` `{ calificacion?, texto? }` (propios) · DELETE `/:id` (propios o admin → moderación).
@@ -139,7 +141,7 @@ GET `/events` (filtros de eventos + `status, organizer`) · GET `/reservations` 
 GET `/` (`role, status, search, page, limit`) · GET `/:id` · PATCH `/:id/role` `{ rol }` · PATCH `/:id/status` `{ estado }`.
 
 ### Almacenamiento `/uploads`
-POST `/presign` [org, admin] `{ tipoContenido: image/jpeg|png|webp, tamano(bytes ≤5MB) }` → `{ url, clave, expiraEnSegundos: 300 }`. El front hace `PUT url` con el archivo y header `Content-Type` igual al declarado.
+POST `/presign` [org, admin] `{ tipoContenido: image/jpeg|png|webp, tamano(bytes ≤5MB) }` → `{ url, clave, expiraEnSegundos: 300 }`. El front hace `PUT url` con el archivo y header `Content-Type` igual al declarado, **sin** `Authorization` ni cookies (`src/api/almacenamiento.ts`). Requiere que el bucket tenga CORS que permita `PUT` desde el origen del front. La `clave` se guarda en el evento como `imagenClave`.
 GET `/url?clave=eventos/...|reportes/...` 🔑 → `{ url, clave, expiraEnSegundos: 900 }` (asistente no puede leer `reportes/`).
 
 ### Salud
@@ -151,7 +153,7 @@ GET `/health` 🔓 → `{ estado, baseDatos: 'conectada'|'desconectada' }`.
 
 | ID | Brecha | Impacto en front | Responsable |
 |---|---|---|---|
-| B1 | `evento.imagenClave` existe en el modelo pero **no** está en `esquemaCrearEvento/Editar` ni en `presentarEvento` | No se puede asociar ni mostrar imagen del evento (RF-04, RC-03) | Backend |
+| B1 | ~~Imagen del evento no expuesta~~ | **Resuelto** en backend PR #1: `imagenClave` en crear/editar (`null` la quita) e `imagenUrl` firmada (15 min) en cada evento | Backend |
 | B2 | No hay función serverless de reportes, API Gateway ni endpoint de reportes (RC-01, RC-02) | "Descargar reportes" del organizador queda bloqueado | Backend/infra |
 | B3 | No hay cron (RC-04) ni correo de recordatorio (RF-10.5) | Ninguno en UI; solo evidencia | Backend/infra |
 | B4 | Forma de `eventosMasReservados` del dashboard admin sin confirmar | Tipado `unknown[]` hasta F5 | Front (leer repo) |

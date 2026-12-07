@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 
+// Atributos extra (min, max, step, maxlength...) van al <input>, no al contenedor
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(
   defineProps<{
     etiqueta: string
-    tipo?: 'text' | 'email' | 'password'
+    tipo?: 'text' | 'email' | 'password' | 'number' | 'datetime-local'
     error?: string
     ayuda?: string
     autocompletar?: string
@@ -28,6 +31,7 @@ const mensaje = computed(() => props.error ?? props.ayuda)
     <label :for="id" class="text-sm font-medium text-tinta">{{ etiqueta }}</label>
     <div class="relative">
       <input
+        v-bind="$attrs"
         :id="id"
         v-model="valor"
         :type="tipo_efectivo"

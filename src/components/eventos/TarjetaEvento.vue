@@ -11,7 +11,7 @@ defineProps<{ evento: Evento }>()
   <article
     class="group relative flex flex-col overflow-hidden rounded-tarjeta border border-borde bg-superficie transition-shadow duration-200 hover:shadow-[var(--sombra_hover)]"
   >
-    <PortadaEvento :fecha="evento.fecha" :categoria="evento.categoria" />
+    <PortadaEvento :fecha="evento.fecha" :categoria="evento.categoria" :imagen-url="evento.imagenUrl" />
     <div class="flex flex-1 flex-col gap-3 p-5">
       <h2 class="text-lg leading-snug font-medium">
         <!-- El enlace cubre toda la tarjeta con ::after, sin anidar elementos interactivos -->

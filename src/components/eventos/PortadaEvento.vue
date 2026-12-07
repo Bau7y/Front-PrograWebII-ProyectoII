@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-// Portada tipográfica: el backend todavía no expone la imagen del evento (brecha B1 en CONTEXTO.md).
-// El tono pastel se deriva de la categoría para que eventos de la misma categoría se reconozcan.
-const props = withDefaults(defineProps<{ fecha: string; categoria: { id: string; nombre: string }; grande?: boolean }>(), {
-  grande: false,
-})
+// Con imagen: la foto del evento. Sin imagen (o si la URL firmada ya venció): portada tipográfica
+// con un tono pastel derivado de la categoría, para que eventos de la misma categoría se reconozcan.
+const props = withDefaults(
+  defineProps<{ fecha: string; categoria: { id: string; nombre: string }; imagenUrl?: string | null; grande?: boolean }>(),
+  { grande: false, imagenUrl: null },
+)
+
+const imagen_fallo = ref(false)
+watch(
+  () => props.imagenUrl,
+  () => (imagen_fallo.value = false),
+)
+const mostrar_imagen = computed(() => Boolean(props.imagenUrl) && !imagen_fallo.value)
 
 const TONOS = [
   'bg-azul-fondo text-azul-texto',
@@ -27,6 +35,26 @@ const mes = computed(() => new Intl.DateTimeFormat('es-CR', { month: 'long' }).f
 
 <template>
   <div
+    v-if="mostrar_imagen"
+    class="relative overflow-hidden bg-hueso"
+    :class="grande ? 'aspect-[16/7] rounded-tarjeta' : 'aspect-[16/10]'"
+  >
+    <img
+      :src="imagenUrl!"
+      alt=""
+      class="size-full object-cover"
+      :loading="grande ? 'eager' : 'lazy'"
+      decoding="async"
+      @error="imagen_fallo = true"
+    />
+    <span
+      class="absolute top-4 left-4 rounded-full bg-superficie/90 px-2.5 py-0.5 text-[0.6875rem] font-medium tracking-[0.05em] text-tinta uppercase backdrop-blur"
+    >
+      {{ categoria.nombre }}
+    </span>
+  </div>
+  <div
+    v-else
     class="relative flex flex-col justify-between overflow-hidden"
     :class="[tono, grande ? 'aspect-[16/7] rounded-tarjeta p-8 sm:p-10' : 'aspect-[16/10] p-5']"
     aria-hidden="true"

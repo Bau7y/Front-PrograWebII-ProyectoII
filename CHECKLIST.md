@@ -1,7 +1,7 @@
 # CHECKLIST — EventHub Frontend
 
 Marcar `[x]` al terminar cada punto. Cada fase se trabaja en una rama con nombre descriptivo (no `f1`, `f2`...) y se integra con un PR.
-Estado actual: **F0–F3 completas · siguiente: F4**
+Estado actual: **F0–F4 completas · siguiente: F5**
 
 Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` SebasCR27 · `[KR]` KRS1806
 
@@ -43,7 +43,7 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [x] Pruebas: validaciones, errores, redirección y `LoginVista` (9 nuevas, 23 en total)
 - [ ] Confirmar en Google Cloud: origen `http://localhost:5173` autorizado y que `VITE_GOOGLE_CLIENT_ID` = `GOOGLE_CLIENT_ID` de Render
 - [ ] Prueba manual contra Render: registro → correo → verificar → login → recarga → logout
-- [ ] Al existir los paneles (F3–F5), redirigir tras login según rol si no hay `redirigir`
+- [x] Redirigir tras login según rol si no hay `redirigir` (organizador → `/organizador`; administrador pendiente de F5)
 
 ## F2 — Catálogo público `[SC]` · rama `feat/catalogo-eventos` · RF-04 (consulta), RF-07 (lectura)
 - [x] Formato de precio definido: colones (₡), 0 = "Gratis" (brecha B5 cerrada)
@@ -78,15 +78,23 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 - [ ] Prueba manual contra Render: reservar → correo → QR → cancelar → correo
 
 ## F4 — Organizador `[KR]` · rama `feat/gestion-eventos-organizador` · RF-04, RF-06 (validación), RF-08
-- [ ] `/organizador`: dashboard (resumen, ocupación, próximos, reservaciones por día en SVG)
-- [ ] `/organizador/eventos`: mis eventos con filtro por estado
-- [ ] Crear / editar evento (formulario con categorías)
-- [ ] Subir imagen: `POST /uploads/presign` → `PUT` a S3 → guardar `imagenClave` (requiere B1)
-- [ ] Publicar / cancelar con confirmación
-- [ ] Reservaciones por evento (lista de asistentes, paginada)
-- [ ] `/organizador/validar`: lector QR con `BarcodeDetector` (cámara) + entrada manual del código
+- [x] `/organizador`: métricas (eventos, activos, reservaciones, ocupación), próximos eventos con barra de ocupación, reservaciones por día (SVG propio, 30 días completados con 0, hora de Costa Rica)
+- [x] `/organizador/eventos`: lista con filtro por estado, miniatura, ocupación y acciones según estado
+- [x] Crear evento: guardar borrador o crear y publicar (si publicar falla, no se duplica el evento)
+- [x] Editar evento: solo envía los campos que cambiaron
+- [x] Validaciones locales espejo de `eventos.validator.js`; errores del backend por campo (`ubicacion.ciudad`...)
+- [x] Subir imagen: `POST /uploads/presign` → `PUT` directo a S3 → `imagenClave`; vista previa, cambiar y quitar
+- [x] Imagen real en tarjetas, detalle y lista (respaldo tipográfico si no hay imagen o la URL firmada venció)
+- [x] Publicar / cancelar con diálogo de confirmación
+- [x] `/organizador/eventos/:id/reservaciones`: tabla de asistentes con filtro y paginación
+- [x] `/organizador/validar`: cámara (getUserMedia + jsQR), subir foto del QR o pegar el contenido; historial de la sesión
+- [x] jsQR se carga solo en la pantalla de validar (chunk aparte)
+- [x] Tras login, el organizador va a `/organizador`
+- [x] Pruebas: validación de evento, cambios al editar, días completados, subida a S3, destino por rol (9 nuevas, 47 en total)
+- [ ] Verificar en Render que los eventos traen `imagenClave` e `imagenUrl` (backend PR #1 fusionado)
+- [ ] Verificar CORS del bucket S3: debe permitir `PUT` desde `http://localhost:5173` y el dominio de Vercel
+- [ ] Probar la cámara en celular (requiere HTTPS: en producción, o `vite --host` con certificado)
 - [ ] Descargar reportes (bloqueado por B2)
-- [ ] Pruebas: formulario de evento y cálculo de gráfica
 
 ## F5 — Administrador `[KR]` · rama `feat/panel-administracion` · RF-03, RF-09
 - [ ] Confirmar forma de `eventosMasReservados` (B4) y tiparla
@@ -110,6 +118,6 @@ Leyenda de autor (propuesta, confirmar en equipo): `[SR]` SebasR0jas · `[SC]` S
 ---
 
 ## Dependencias del backend (seguimiento)
-- [ ] B1 `imagenClave` en validador y presenter de eventos
+- [x] B1 `imagenClave` en validador y `imagenUrl` en la respuesta (backend PR #1, `feat/imagen-eventos`)
 - [ ] B2 Función serverless + API Gateway + reportes en S3
 - [ ] B3 Cron + correo de recordatorio

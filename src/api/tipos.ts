@@ -69,6 +69,10 @@ export interface Evento {
   espaciosDisponibles: number
   precio: number
   estado: EstadoEvento
+  // Clave en S3 y URL firmada de lectura (vence en 15 min). null si el evento no tiene imagen.
+  // Opcionales mientras Render no tenga desplegado el backend con feat/imagen-eventos
+  imagenClave?: string | null
+  imagenUrl?: string | null
   organizador: { id: string; nombre: string }
   creadoEn: string
 }
