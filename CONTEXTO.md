@@ -109,7 +109,7 @@ Login no exige correo verificado; si un usuario sin verificar entra con Google, 
 ### Eventos `/events`
 | Método | Ruta | Acceso | Notas |
 |---|---|---|---|
-| GET | `/` | 🔓 | Solo publicados. Query: `category, city, from, to, search, sort, page, limit`. `sort`: `date` (def.), `-date`, `price`, `-price`, `name`, `-name`. |
+| GET | `/` | 🔓 | Solo publicados **y con fecha futura** (`from` anterior a hoy se ignora). Query: `category, city, from, to, search, sort, page, limit`. `sort`: `date` (def.), `-date`, `price`, `-price`, `name`, `-name`. |
 | GET | `/mine` | [org, admin] | Query: `status, sort(def. -date), page, limit` |
 | GET | `/:id` | 🔓 (sesión opcional) | Borradores solo visibles para su dueño/admin |
 | POST | `/` | [org, admin] | `{ nombre(3-150), descripcion(10-3000), categoria(id), ubicacion:{direccion, ciudad}, fecha(futura, ISO), capacidadMaxima(1-100000), precio(≥0, def. 0) }` → `{ evento }` 201 (queda en `borrador`) |
@@ -155,7 +155,7 @@ GET `/health` 🔓 → `{ estado, baseDatos: 'conectada'|'desconectada' }`.
 | B2 | No hay función serverless de reportes, API Gateway ni endpoint de reportes (RC-01, RC-02) | "Descargar reportes" del organizador queda bloqueado | Backend/infra |
 | B3 | No hay cron (RC-04) ni correo de recordatorio (RF-10.5) | Ninguno en UI; solo evidencia | Backend/infra |
 | B4 | Forma de `eventosMasReservados` del dashboard admin sin confirmar | Tipado `unknown[]` hasta F5 | Front (leer repo) |
-| B5 | Moneda y formato de `precio` no definidos | Formato de precio en tarjetas | **Equipo decide** |
+| B5 | ~~Moneda de `precio` no definida~~ | **Resuelto:** colones (₡), 0 = "Gratis" (`utils/formato.ts`) | Equipo |
 
 Cuando el backend cierre una brecha: actualizar esta tabla, `src/api/tipos.ts` y el checklist.
 
