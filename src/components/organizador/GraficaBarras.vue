@@ -45,17 +45,20 @@ const etiqueta = (fecha: string) => formato_dia.format(new Date(`${fecha}T00:00:
       <span>{{ datos.length ? etiqueta(datos[0]!.fecha) : '' }}</span>
       <span>{{ datos.length ? etiqueta(datos[datos.length - 1]!.fecha) : '' }}</span>
     </div>
-    <table class="sr-only">
-      <caption>{{ titulo }}</caption>
-      <thead>
-        <tr><th scope="col">Día</th><th scope="col">Reservaciones</th></tr>
-      </thead>
-      <tbody>
-        <tr v-for="dato in datos.filter((d) => d.total)" :key="dato.fecha">
-          <td>{{ etiqueta(dato.fecha) }}</td>
-          <td>{{ dato.total }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <!-- El sr-only va en un contenedor: aplicado a la <table>, el <caption> queda fuera del recorte y se ve -->
+    <div class="sr-only">
+      <table>
+        <caption>{{ titulo }}</caption>
+        <thead>
+          <tr><th scope="col">Día</th><th scope="col">Reservaciones</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="dato in datos.filter((d) => d.total)" :key="dato.fecha">
+            <td>{{ etiqueta(dato.fecha) }}</td>
+            <td>{{ dato.total }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </figure>
 </template>
